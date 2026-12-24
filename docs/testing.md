@@ -16,7 +16,7 @@ rejected path
 
 ## Point validation
 
-The single-proof test checks infinity, a canonical off-curve G1 input and a malformed G2 input. Each call returns false. G1 uses the Soroban on-curve host predicate before pairing. This is a pre-pairing check, not rejection before every host call.
+The single-proof test checks infinity, a canonical off-curve G1 input and a malformed G2 input. Each call returns false. Canonical off-curve G1 points are rejected by the on-curve host check before the pairing check. Infinity and malformed G2 inputs are also rejected before pairing. The all-zero infinity encoding fails the local canonical check. G2 uses a local curve predicate. See [check 17](checklist.md).
 
 ## Key binding
 

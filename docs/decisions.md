@@ -23,3 +23,7 @@
 - SLUICE was renamed from Foldgate to match the public repository. The deployed verifier’s v1 domain bytes remain fixed for compatibility. The archived walkthrough still shows the previous interface.
 - GET /health reports aggregator availability separately from upstream RPC health. It returns HTTP 200 with a degraded status on timeout so operators can distinguish a running process from a healthy dependency. Clean startup requires both.
 - Failure isolation is unlimited by default. The optional depth budget limits testnet calls. If it prevents another split, an unresolved proof has no individual verdict. Exhausted RPC retries still produce error. Both outcomes are excluded from valid and invalid counts.
+
+## Point validation review on 2026-12-25
+
+Check 17 now distinguishes the Soroban G1 on-curve predicate from the pairing operation. The previous wording excluded the host predicate that performs the validation. Infinity fails the local encoding check first. The verifier and deployed contracts are unchanged. Search terms in the [checklist](checklist.md) identify audit checks.
