@@ -371,7 +371,7 @@ export default function Console() {
     }
   }
   const active = proofs.filter(pending)
-  const bad = proofs.filter((p) => p.status === 'invalid' || p.status === 'error')
+  const bad = proofs.filter((p) => ['invalid', 'unresolved', 'error'].includes(p.status))
   const rows =
     page === 0
       ? proofs.filter((p) => filter === 'All statuses' || p.status === filter)
@@ -457,6 +457,7 @@ export default function Console() {
               </div>
               <Intake items={rows} />
             </div>
+            {stats.unresolved_count > 0 && <p className="alert" role="status">Unresolved proofs · {stats.unresolved_count}</p>}
             <div className="stats">
               <Grid />
               {[
@@ -497,7 +498,7 @@ export default function Console() {
               )}
               {bad.map((p) => (
                 <p key={p.id}>
-                  <code>{short(p.id)}</code> · {p.error || p.status}
+                  <code>{short(p.id)}</code> · {p.status === 'unresolved' && 'Unresolved · '}{p.error || p.status}
                   <br />
                   Batch {short(p.batch_id)}
                 </p>
@@ -515,7 +516,7 @@ export default function Console() {
                   value={filter}
                   onChange={(e) => choose(e.target.value)}
                 >
-                  {['All statuses', 'queued', 'batching', 'submitted', 'valid', 'invalid', 'error'].map(
+                  {['All statuses', 'queued', 'batching', 'submitted', 'valid', 'invalid', 'unresolved', 'error'].map(
                     (s) => (
                       <option key={s}>{s}</option>
                     ),

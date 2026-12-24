@@ -28,3 +28,7 @@ The benchmark runner tests 16 first and works down to 1 so resource limitations 
 
 [Trials](../bench/results.csv) first beat the single-proof fee per proof at four proofs. The drop in mean fee per proof from four to eight is larger than from eight to sixteen. This is consistent with amortizing the three shared pairing terms and the fixed submission costs. Per-proof A/B terms, point checks, transcript bytes and IC computations still grow. Sixteen is the largest measured batch. No plateau beyond that size has been established.
 An independent checkout of 97acb2e reused installed dependencies and ran make bench. See [repeat trials](../bench/repeat/results.csv) and [repeat isolation](../bench/repeat/isolation.csv). The change was 11 stroops per successful batch.
+
+### Incomplete isolation
+
+By default the service splits a rejected group down to individual proofs. Set SLUICE_MAX_ISOLATION_DEPTH to limit recursive splits per path. A limit of zero stops before the first split. An unsplit rejected group leaves each member `unresolved`. Its batch remains rejected. An explicit rejection of a singleton is `invalid`, and exhausting network retries yields `error`. The proof list, detail endpoint and event stream expose these statuses. Stats count them separately as unresolved_count and error_count.

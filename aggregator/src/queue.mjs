@@ -15,9 +15,10 @@ export function validate(data){
   return {app_id,proof:{a:proof.a,b:proof.b,c:proof.c},public_inputs}
 }
 
-export function queue(verify,{path=':memory:',size=8,flush=5000,retries=3,backoff=1000}={}){
+export function queue(verify,{path=':memory:',size=8,flush=5000,retries=3,backoff=1000,maxDepth=Infinity}={}){
   if(![size,flush,retries].every(Number.isSafeInteger)||size<1||size>32||flush<1||retries<0)
     throw Error('Invalid queue configuration')
+  if(maxDepth!==Infinity && (!Number.isSafeInteger(maxDepth)||maxDepth<0))throw Error('Invalid isolation depth')
   const db=new DatabaseSync(path)
   db.exec(readFileSync(new URL('../db/schema.sql',import.meta.url),'utf8'))
   const run=(q,...p)=>db.prepare(q).run(...p)
@@ -88,12 +89,12 @@ export function queue(verify,{path=':memory:',size=8,flush=5000,retries=3,backof
         for(const x of rows)run("UPDATE proofs SET root_id=?,status='batching' WHERE id=?",root,x.id)
         db.exec('COMMIT')
       }
-      const decisions=await settle(rows,submit)
+      const decisions=await settle(rows,submit,null,maxDepth)
       db.exec('BEGIN IMMEDIATE')
       for(const {proof,batch,status} of decisions){
         const failed=get('SELECT status FROM batches WHERE id=?',batch).status==='error'
         const reason=failed?get('SELECT error FROM attempts WHERE batch_id=? ORDER BY id DESC LIMIT 1',batch)?.error:
-          status==='invalid'?'Verifier rejected proof':null
+          status==='invalid'?'Verifier rejected proof':status==='unresolved'?'Isolation depth limit reached':null
         event(proof.id,failed?'error':status,batch,reason)
       }
       db.exec('COMMIT')

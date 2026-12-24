@@ -32,6 +32,7 @@ export function api(q,checkRpc=async()=>false){
     }
     if(path==='/v1/stats')return send(200,q.get(`SELECT count(*) total_proofs,
       count(*) FILTER(WHERE status='valid') valid_count,count(*) FILTER(WHERE status='invalid') invalid_count,
+      count(*) FILTER(WHERE status='unresolved') unresolved_count,count(*) FILTER(WHERE status='error') error_count,
       (SELECT count(*) FROM batches WHERE tx_hash IS NOT NULL) batches_submitted,
       (SELECT coalesce(sum(fee_stroops),0) FROM batches) total_fees FROM proofs`))
     const proofFields='id,app_id,status,batch_id,error,created_at,updated_at'

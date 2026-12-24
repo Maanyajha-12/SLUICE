@@ -10,7 +10,7 @@ const sample=i=>({app_id:'membership',proof:{a:'01'.repeat(64),b:'02'.repeat(128
   public_inputs:[i.toString(16).padStart(64,'0')]})
 const ready=async(q,n)=>{
   for(let i=0;i<200;i++){
-    if(q.get("SELECT count(*) n FROM proofs WHERE status IN ('valid','invalid','error')").n===n)return
+    if(q.get("SELECT count(*) n FROM proofs WHERE status IN ('valid','invalid','error','unresolved')").n===n)return
     await wait(10)
   }
   assert.fail('queue timeout')
@@ -80,3 +80,20 @@ assert.equal(resumed.get('SELECT status FROM proofs').status,'valid')
 assert.equal(resumed.get('SELECT count(*) n FROM batches').n,1)
 resumed.close()
 console.log('MOCK API, SSE, size, time, retries, bisection and restart tests passed')
+
+const limited=queue(mock,{size:4,maxDepth:1})
+const limitedApi=api(limited)
+await new Promise(resolve=>limitedApi.listen(0,'127.0.0.1',resolve))
+try{
+  const base='http://127.0.0.1:'+limitedApi.address().port+'/v1/'
+  const ids=[1,2,3,4].map(i=>limited.add(sample(i)).proof_id)
+  await ready(limited,4)
+  const rows=await Promise.all(ids.map(async id=>(await fetch(base+'proofs/'+id)).json()))
+  assert.deepEqual(rows.map(p=>p.status),['valid','valid','unresolved','unresolved'])
+  const stats=await (await fetch(base+'stats')).json()
+  assert.equal(stats.unresolved_count,2)
+  assert.equal(stats.invalid_count,0)
+  assert.equal(stats.error_count,0)
+  assert.equal(limited.get("SELECT count(*) n FROM events WHERE status='unresolved'").n,2)
+  console.log('Unresolved API, counters and event history passed')
+}finally{limitedApi.close();limited.close()}

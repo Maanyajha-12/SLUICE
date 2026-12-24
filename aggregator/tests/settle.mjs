@@ -29,3 +29,7 @@ const output = csv.join('\n')+'\n'
 if (process.argv.includes('--write')) writeFileSync(path,output)
 assert.equal(readFileSync(path,'utf8'),output)
 console.log('18 MOCK bisection scenarios passed, plus empty and error controls')
+const partial=await settle([0,1,2,3], async group=>!group.includes(3),null,1)
+assert.deepEqual(partial.map(p=>p.status),['valid','valid','unresolved','unresolved'])
+assert.deepEqual((await settle([0], async()=>false,null,0)).map(p=>p.status),['invalid'])
+console.log('Partial isolation preserves verified siblings and leaves the unsplit branch unresolved')
