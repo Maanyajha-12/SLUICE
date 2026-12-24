@@ -1,0 +1,17 @@
+.tools/
+target/
+node_modules/
+*.zkey
+*.ptau
+.env*
+!.env.example
+*.db*
+.stellar/
+circuits/*/inputs/*
+circuits/*/build/*
+!circuits/*/build/vk.json
+test_snapshots/
+web/dist/
+
+/Foldgate.bundle
+/Foldgate.zip
