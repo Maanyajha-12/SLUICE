@@ -37,6 +37,8 @@ Open http://127.0.0.1:5173. Use **Submit 8 proofs**, then **Test a bad proof** a
 - Run `make proofs` for [16 fresh proofs and two invalid witnesses](circuits/primary/scripts/prove.mjs). This generates a new local key on first use. The published contracts accept the committed key. For a new key, run `bash scripts/deploy-testnet.sh` with the funded identity and use the resulting verifier ID and matching proof fixtures. Export SLUICE_VERIFIER_ID and BATCH_ID to run `bash scripts/registry-testnet.sh`.
 - For the standalone API, export the variables in [.env.example](.env.example) and run `node aggregator/src/main.mjs`. POST to /v1/proofs with app_id membership, proof containing hex a, b and c and public_inputs containing one 64-digit hex root. See [conversion](scripts/convert.mjs). Use GET /v1/proofs/:id, /v1/batches/:id, /v1/stats and /v1/events. Use a fresh SLUICE_DB_PATH for `node aggregator/tests/e2e.mjs` after conversion.
 
+- Check the aggregator with `curl -fsS http://127.0.0.1:8787/health`. GET /health returns HTTP 200 with `{"status":"healthy","rpcReachable":true}` when the configured Stellar RPC reports healthy. A timeout, error or unhealthy upstream returns `degraded` and `false` so clients can distinguish an upstream outage from a stopped service.
+
 ## Testnet
 
 | Contract | ID | Evidence |

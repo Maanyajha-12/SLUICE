@@ -1,6 +1,6 @@
 import {createServer} from 'node:http'
 
-export function api(q){
+export function api(q,checkRpc=async()=>false){
   return createServer(async(req,res)=>{
     const send=(code,value)=>{
       res.writeHead(code,{'Content-Type':'application/json'})
@@ -18,6 +18,11 @@ export function api(q){
       }catch{return send(400,{error:'Invalid membership proof payload'})}
     }
     if(req.method!=='GET')return send(405,{error:'Method not allowed'})
+    if(path==='/health'){
+      let rpcReachable=false
+      try{ rpcReachable=await checkRpc() }catch{ /* Report an unavailable RPC without leaking connection details. */ }
+      return send(200,{status:rpcReachable?'healthy':'degraded',rpcReachable})
+    }
     if(path==='/v1/events'){
       res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache'})
       res.write(': connected\n\n')

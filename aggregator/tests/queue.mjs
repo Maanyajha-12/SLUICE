@@ -22,10 +22,16 @@ const mock=async(items,batch,save)=>{
   return {ok:!items.some(x=>x.public_inputs[0].endsWith('3')),fee:100}
 }
 const q=queue(mock,{size:4,flush:60000})
-const server=api(q)
+let reachable=true
+const server=api(q,async()=>{if(!reachable)throw Error('MOCK RPC offline');return true})
 await new Promise(r=>server.listen(0,'127.0.0.1',r))
 const url='http://127.0.0.1:'+server.address().port+'/v1/'
 try{
+  for(reachable of [true,false]){
+    const health=await fetch(new URL('/health',url))
+    assert.equal(health.status,200)
+    assert.deepEqual(await health.json(),{status:reachable?'healthy':'degraded',rpcReachable:reachable})
+  }
   const post=body=>fetch(url+'proofs',{method:'POST',body:JSON.stringify(body)})
   for(const bad of [null,{},sample(-1),{...sample(1),app_id:'unknown'},{...sample(1),proof:{}}])
     assert.equal((await post(bad)).status,400)

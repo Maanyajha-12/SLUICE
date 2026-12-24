@@ -11,8 +11,10 @@ pid=$!
 trap 'kill -- -"$pid" 2>/dev/null || true' EXIT
 for ((i=0;i<120;i++)); do
  if ! kill -0 "$pid" 2>/dev/null; then cat demo.log; exit 1; fi
- if curl -fsS http://127.0.0.1:15173/ 2>/dev/null |grep -q 'Foldgate' &&
-    curl -fsS http://127.0.0.1:15173/v1/stats 2>/dev/null |grep -q total_proofs; then
+ if curl -fsS http://127.0.0.1:15173/ 2>/dev/null |grep -q '<title>' &&
+    curl -fsS http://127.0.0.1:15173/v1/stats 2>/dev/null |grep -q total_proofs &&
+    curl -fsS "http://127.0.0.1:$FOLDGATE_API_PORT/health" 2>/dev/null |
+      .tools/bin/node -e 'const b=require("fs").readFileSync(0,"utf8");if(!b)process.exit(1);const h=JSON.parse(b);if(h.status!=="healthy"||h.rpcReachable!==true)process.exit(1)'; then
    echo 'Fresh demo and API ready'
    exit 0
  fi
