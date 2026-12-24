@@ -25,3 +25,7 @@ The contract derives the SHA-256 digest from the XDR encoding of its initialized
 ## Console states
 
 With Chrome installed and the project environment active, run `(cd web && node check-states.mjs)`. The test starts its own Vite server. It delays requests, returns empty collections, and fails the API and both fee CSVs. It also checks the holder tree and a failed registry RPC. All six views must remain navigable.
+
+## Baseline receipt
+
+Run `node bench/run.ts --baseline-only` from the repository root. Compare stdout with the baseline row in bench/results.csv. This command reads the published transaction without signing or changing a CSV. The benchmark fails before opening its output if the receipt is unavailable, the call is for another contract or method, or verification did not return true. Run the full benchmark from a disposable checkout to preserve published measurements.
