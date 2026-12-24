@@ -95,7 +95,8 @@ The demo uses depth 8. Production depth should be the ceiling of log2 of maximum
 ### Planned
 
 - Evaluate another integration once its verifying key and matching proof are available.
-- Validate wallet connection with Freighter installed and authorized. Add production access controls and an independent audit before considering production use.
+- Freighter connection verified on testnet: pending.
+- Add production access controls and an independent audit before considering production use.
 
 ## License
 

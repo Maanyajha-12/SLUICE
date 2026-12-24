@@ -71,7 +71,7 @@ try{
  const hash=await page.locator('.ledger code').first().innerText()
  await page.getByLabel('Filter transactions').fill(hash)
  assert.equal(await page.locator('.ledger .scroll button').count(),1)
- await click('Connect wallet')
+ await click('Wallet not yet verified.')
  await page.waitForTimeout(1200)
  await page.screenshot({path:'.tools/kit.png'})
  console.log('All views checked')

@@ -449,7 +449,7 @@ export default function Console() {
         <small>Stellar Testnet</small>
         <button onClick={connect}>
           <Wallet size={16} />
-          {wallet ? short(wallet) : 'Connect wallet'}
+          {wallet ? short(wallet) : 'Wallet not yet verified.'}
         </button>
       </header>
       <nav aria-label="Protocol">

@@ -118,8 +118,7 @@
   label input {
     margin-top: 8px;
   }
-  button.primary,
-  header button {
+  button.primary {
     background: var(--blue);
     color: var(--chocolate);
     border-color: var(--blue);
@@ -149,6 +148,9 @@
     margin-right: auto;
   }
   header button {
+    background: transparent;
+    border-color: currentColor;
+    color: var(--cream);
     padding: 10px 18px;
   }
   header button:enabled:hover {
