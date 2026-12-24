@@ -1,0 +1,21 @@
+[package]
+name = "sluice-verifier"
+version = "0.1.0"
+edition = "2021"
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+soroban-sdk = {version="=30.1.0",features=["alloc"]}
+ark-bn254 = { version = "=0.5.0", default-features = false, features = ["curve"] }
+ark-ff = { version = "=0.5.0", default-features = false }
+[dev-dependencies]
+soroban-sdk = {version="=30.1.0", features=["testutils","hazmat-crypto"]}
+serde_json = "1"
+hex = "0.4"
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
