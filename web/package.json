@@ -7,7 +7,7 @@
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
-    "@creit.tech/stellar-wallets-kit": "2.5.0",
+    "@creit.tech/stellar-wallets-kit": "2.7.1",
     "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
@@ -31,6 +31,9 @@
     "vite-plugin-wasm": "^3.6.0"
   },
   "overrides": {
-    "protobufjs": "^7.6.6"
+    "protobufjs": "^7.6.6",
+    "axios": "1.23.0",
+    "semver": "7.8.6",
+    "es-toolkit": "^1.53.1"
   }
 }

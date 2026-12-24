@@ -78,6 +78,17 @@ The [trust model](docs/trust-model.md) documents the public Powers of Tau, sole 
 
 The demo uses depth 8. Production depth should be the ceiling of log2 of maximum holder count, with a new setup for any change. Repeated proofs are accepted. Administrators must validate record associations. Testnet resets and storage expiry can invalidate deployed fixtures. Use a single local worker. No production access control or rate limiting. See [dependency and wallet limitations](docs/decisions.md).
 
+### Dependency audit
+
+The following packages still have npm advisories, including findings inherited from dependencies. A further dry run of `npm audit fix` on a copy of the web lockfile increased high-severity findings from 9 to 22. Other proposed fixes require breaking changes. The web wallet connection remains unverified. Run `npm audit` in each directory to recheck.
+
+| Install | Severity | Packages |
+|---|---|---|
+| Root | Low | `@ethersproject/abi`, `@ethersproject/abstract-provider`, `@ethersproject/abstract-signer`, `@ethersproject/contracts`, `@ethersproject/hash`, `@ethersproject/hdnode`, `@ethersproject/json-wallets`, `@ethersproject/providers`, `@ethersproject/signing-key`, `@ethersproject/transactions`, `@ethersproject/wallet`, `@ethersproject/wordlists`, `circomlibjs`, `elliptic`, `ethers` |
+| Web | High | `@creit.tech/stellar-wallets-kit`, `@reown/appkit`, `@reown/appkit-controllers`, `@reown/appkit-pay`, `@reown/appkit-scaffold-ui`, `@reown/appkit-ui`, `@reown/appkit-utils`, `@reown/appkit-wallet`, `zod` |
+| Web | Moderate | `@hot-wallet/sdk`, `@solana/wallet-adapter-base`, `@solana/web3.js`, `jayson`, `stream-json`, `uuid` |
+| Web | Low | `@near-js/accounts`, `@near-js/crypto`, `@near-js/keystores`, `@near-js/keystores-browser`, `@near-js/keystores-node`, `@near-js/providers`, `@near-js/signers`, `@near-js/transactions`, `@near-js/wallet-account`, `browserify-sign`, `create-ecdh`, `crypto-browserify`, `elliptic`, `near-api-js`, `node-stdlib-browser`, `secp256k1`, `vite-plugin-node-polyfills` |
+
 ## Status
 
 [Archived walkthrough of the previous interface](docs/SLUICE.mp4) · [Audit notes](docs/audit.md)
