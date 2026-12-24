@@ -13,3 +13,7 @@ ERROR:  4 Error in template Membership_72 line: 34
 
 rejected path
 ```
+
+## Point validation
+
+The single-proof test checks infinity, a canonical off-curve G1 input and a malformed G2 input. Each call returns false. G1 uses the Soroban on-curve host predicate before pairing. This is a pre-pairing check, not rejection before every host call.

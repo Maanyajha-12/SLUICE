@@ -39,6 +39,12 @@ fn verifies_snarkjs_and_rejects_bad_inputs() {
     proof.c = decode(&e, &p["c"]);
     proof.a = BytesN::from_array(&e, &[0;64]);
     assert!(!client.verify_one(&proof, &inputs));
+    // Both limbs encode one, within the field, but (1,1) is off the G1 curve.
+    let mut off_curve = [0u8; 64];
+    off_curve[31] = 1;
+    off_curve[63] = 1;
+    proof.a = BytesN::from_array(&e, &off_curve);
+    assert!(!client.verify_one(&proof, &inputs));
     proof.a = decode(&e, &p["a"]);
     proof.b = BytesN::from_array(&e, &[1;128]);
     assert!(!client.verify_one(&proof, &inputs));
