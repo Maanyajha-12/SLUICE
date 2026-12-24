@@ -62,6 +62,8 @@ Run `make bench` with Chrome installed and an idle funded testnet submitter. Thi
 | 8 | 6,893.25 | 6,894.625 |
 | 16 | 5,350.3125 | 5,351 |
 
+Incremental savings shrank in the last measured doubling. Moving from 4 to 8 proofs saved 3,164.5 stroops per proof on average. Moving from 8 to 16 saved 1,542.9375. This is consistent with spreading fixed transaction costs across more proofs while each proof still requires verification work. We measured no sizes above 16.
+
 ![Testnet mean fees per proof](bench/chart.png)
 
 Each batch size had five trials per run. One bad proof in 16 cost [318,783](bench/isolation.csv) and [318,827](bench/repeat/isolation.csv) stroops respectively. See [analysis](docs/architecture.md).
