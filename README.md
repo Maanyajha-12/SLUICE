@@ -1,0 +1,84 @@
+# Foldgate
+
+**Many ZK proofs in, one verified batch out.**
+
+## What it is
+
+Foldgate verifies BN254 Groth16 proofs on Stellar testnet. It groups membership proofs and [isolates rejected entries](bench/console.json). A [sample registry](docs/testnet.md) records an administrator's association between a digest and a verified batch.
+
+## Who it's for
+
+Issuers and registries that check many proofs against one public verifying key. This single-app demo proves membership of a key and a 64-bit balance under a public Merkle root.
+
+## Architecture
+
+```text
+Circom → snarkjs → HTTP intake → SQLite queue → Stellar RPC → Soroban verifier
+                       ↑             │                ↑             ↑
+                  React console ← events       retry or bisect   registry
+                       └── local holder check
+```
+
+See [protocol and data flow](docs/architecture.md), [encoding](docs/vectors/encoding.md), [sources](docs/sources.md) and [decisions](docs/decisions.md). The original project name was Sluice. Configuration retains SLUICE_* names.
+
+## How to run
+
+Use Linux x86-64 with Bash, Git, make, curl, tar, xz, gzip, a C linker, internet access and several GB free. The [pinned toolchain](docs/versions.md) installs locally.
+
+```bash
+make setup
+make demo
+```
+
+Open http://127.0.0.1:5173. Use **Submit 8 proofs**, then **Test a bad proof** and open **Failure isolation**. Under **Holder check**, select **Use demo holder** and **Check inclusion**. The registry page checks the published event and supports digest lookup. The default submitter is a Friendbot-funded Stellar CLI identity named foldgate-testnet, created if absent. Only use testnet credentials. The wallet connection is optional. The submitter signs batch transactions.
+
+- Run `make test` for [parity](docs/vectors/poseidon.md), [verifier](contracts/sluice-verifier/tests/single.rs), [registry](contracts/sample-registry/src/lib.rs), [isolation](aggregator/tests/settle.mjs), [API](aggregator/tests/queue.mjs), [frontend](web/test.mjs), TypeScript build and [benchmark checks](bench/check.mjs).
+- Run `source scripts/env.sh` for interactive tools. With Chrome installed and a verified batch in the running demo, run `node web/check.mjs` for all six views. Run `make clean-check` to check setup and startup from a new clone.
+- Run `make proofs` for [16 fresh proofs and two invalid witnesses](circuits/primary/scripts/prove.mjs). This generates a new local key on first use. The published contracts accept the committed key. For a new key, run `bash scripts/deploy-testnet.sh` with the funded identity and use the resulting verifier ID and matching proof fixtures. Export SLUICE_VERIFIER_ID and BATCH_ID to run `bash scripts/registry-testnet.sh`.
+- For the standalone API, export the variables in [.env.example](.env.example) and run `node aggregator/src/main.mjs`. POST to /v1/proofs with app_id membership, proof containing hex a, b and c and public_inputs containing one 64-digit hex root. See [conversion](scripts/convert.mjs). Use GET /v1/proofs/:id, /v1/batches/:id, /v1/stats and /v1/events. Use a fresh SLUICE_DB_PATH for `node aggregator/tests/e2e.mjs` after conversion.
+
+## Testnet
+
+| Contract | ID | Evidence |
+|---|---|---|
+| Single | CBEZNJK5YALLRJEER2ZEYFTJIPOKOELJA2ITEUSLUTWVFEZIQMKJVKA7 | [Valid](https://stellar.expert/explorer/testnet/tx/e1e6b1ff078474fcb7a5f4f5cc3d98f75374744d0133b651b3d0cae72eb99786) |
+| Batch | CAAYAWZJLBAPDC4Z6IZB5CXCKQSFR6GGOYA3MN4EUDGTXJOZ4PMAJ7ZA | [Valid](https://stellar.expert/explorer/testnet/tx/772c185ea392b7954ae31c7640cdccdabafc2709fc90e53707c4f491fe8578ac) · [Tampered](https://stellar.expert/explorer/testnet/tx/775c938d0a5623d3a41a3d871468562db6dc7d07859dd138ff4ae468172dae16) |
+| Registry | CCRIV5U7PDMGBYSVQQOE6YRFIIZZ4DN4PERMM6FDMDMOKZJ77QELUESW | [Record](https://stellar.expert/explorer/testnet/tx/de5e6184140b8f075b5f326178ee6cb07ef5daf8f70525c8bbe1e791657a400e) |
+
+[Deployment log](docs/testnet.md) · [20 API submissions](bench/e2e.json), including four repeats.
+
+## Benchmarks
+
+Run `make bench` with Chrome installed and an idle funded testnet submitter. This submits 25 batches and nine isolation calls. The baseline comes from the separate single-proof deployment. CPU budgets come from simulation and fees from transaction results.
+
+| Proofs | Mean stroops per proof in [run one](bench/results.csv) | [Repeat](bench/repeat/results.csv) |
+|---|---:|---:|
+| Single baseline | 10,667 | Same baseline |
+| 1 | 29,182 | 29,193 |
+| 2 | 16,426 | 16,431.5 |
+| 4 | 10,057.75 | 10,060.5 |
+| 8 | 6,893.25 | 6,894.625 |
+| 16 | 5,350.3125 | 5,351 |
+
+![Testnet mean fees per proof](bench/chart.png)
+
+Each batch size had five trials per run. One bad proof in 16 cost [318,783](bench/isolation.csv) and [318,827](bench/repeat/isolation.csv) stroops respectively. See [analysis](docs/architecture.md).
+
+## Trust model
+
+The [trust model](docs/trust-model.md) documents the public Powers of Tau, sole local contributor, custodian and admin assumptions. This software is unaudited.
+
+## Limitations
+
+The demo uses depth 8. Production depth should be the ceiling of log2 of maximum holder count, with a new setup for any change. Repeated proofs are accepted. Administrators must validate record associations. Testnet resets and storage expiry can invalidate deployed fixtures. Use a single local worker. No production access control or rate limiting. See [dependency and wallet limitations](docs/decisions.md).
+
+## Status
+
+[Two-minute demo](docs/Foldgate.mp4) · [Audit notes](docs/audit.md)
+
+Single-app testnet demo. A second integration remains unconfirmed. The console uses pre-generated proofs over SIMULATED holder records, also used in the circuit, verifier, API and benchmark fixtures. MOCK verification is limited to isolation, queue and registry unit tests. MOCK authorization is limited to native contract tests. [Call counts](bench/bisection.csv) use the MOCK verifier. The testnet transactions use actual proofs and signatures.
+
+## License
+
+[MIT](LICENSE). The adapted Stellar Scaffold template retains its [Apache license](web/LICENSE-scaffold).
+# SLUICE
