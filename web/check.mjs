@@ -23,6 +23,7 @@ try{
  await page.getByRole('link',{name:'Launch Console'}).click()
  await page.waitForURL('**/console')
  await see('API connected')
+ await see('Single-app scope')
  const node=page.locator('.network .point').last()
  if(await node.count()){
    await node.click()

@@ -412,7 +412,7 @@ export default function Console() {
         ))}
       </nav>
       <div className="disclosure">
-        <b>Demo mode</b> Simulated holder data · Pre-generated Groth16 proofs · Live testnet transactions
+        <b>Demo mode</b> <span>Single-app scope</span> Simulated holder data · Pre-generated Groth16 proofs · Live testnet transactions
       </div>
       {notice && (
         <p className="alert" role="status">
