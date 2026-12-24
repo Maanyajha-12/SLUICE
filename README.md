@@ -80,7 +80,20 @@ The demo uses depth 8. Production depth should be the ceiling of log2 of maximum
 
 [Archived walkthrough of the previous interface](docs/SLUICE.mp4) · [Audit notes](docs/audit.md)
 
-Single-app testnet demo. A second integration remains unconfirmed. The console uses pre-generated proofs over SIMULATED holder records, also used in the circuit, verifier, API and benchmark fixtures. MOCK verification is limited to isolation, queue and registry unit tests. MOCK authorization is limited to native contract tests. [Call counts](bench/bisection.csv) use the MOCK verifier. The testnet transactions use actual proofs and signatures.
+### Complete
+
+- Single-app testnet verification, queued submissions, retry handling and recursive failure isolation.
+- Registry writes with administrator authorization, browser membership checks and measured fee comparisons.
+
+### Simulated
+
+- SIMULATED holder records underlie the genuine pre-generated proofs used by the console, circuit, contract tests, aggregator and benchmarks.
+- MOCK verification is limited to isolation, queue and registry tests, including the [call counts](bench/bisection.csv). Native contract tests use MOCK authorization. Testnet transactions use actual proofs and signatures.
+
+### Planned
+
+- Evaluate another integration once its verifying key and matching proof are available.
+- Validate wallet connection with Freighter installed and authorized. Add production access controls and an independent audit before considering production use.
 
 ## License
 
