@@ -2,8 +2,9 @@
 set -euo pipefail
 work=$(mktemp -d /tmp/sluice-clean.XXXXXXXX)
 echo "Fresh checkout in $work"
-git clone --quiet . "$work"
+git clone --quiet -- "${1:-.}" "$work"
 cd "$work"
+git rev-parse HEAD
 export SLUICE_API_PORT=18787 SLUICE_WEB_PORT=15173
 make setup
 setsid make demo >demo.log 2>&1 &
