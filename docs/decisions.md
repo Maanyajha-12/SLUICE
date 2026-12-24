@@ -18,3 +18,8 @@
 - GitHub destination changed to Maanyajha-12/SLUICE.com as supplied by the owner. The application label remains Foldgate.
 - The demo is a two-minute captioned walkthrough assembled from browser captures, with waiting time shortened and no audio track. It includes a rendered README excerpt and the actual Stellar Expert transaction page.
 - GitHub HTTPS required a login and SSH rejected the local public key. Retain a local Git bundle and source archive for handoff pending authenticated publication.
+
+## Release review on 2026-12-25
+
+- The three `node-mock-http` matches in web/package-lock.json identify a dependency requirement, the installed package entry and its tarball URL. These are dependency metadata. No application route uses it to provide a verifier result.
+- SIMULATED labels cover example holder inputs, their tree and real proofs derived from those records in circuit, conversion, contract, API, benchmark and browser checks. MOCK labels identify test doubles for authorization, verifier calls, HTTP transport, RPC failures and the resulting bisection call counts. Mentions of these search terms in audit documentation describe those categories.
