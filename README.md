@@ -45,9 +45,9 @@ Open http://127.0.0.1:5173 and select **Launch Console**, or go directly to http
 
 | Contract | ID | Evidence |
 |---|---|---|
-| Single | CBEZNJK5YALLRJEER2ZEYFTJIPOKOELJA2ITEUSLUTWVFEZIQMKJVKA7 | [Valid](https://stellar.expert/explorer/testnet/tx/e1e6b1ff078474fcb7a5f4f5cc3d98f75374744d0133b651b3d0cae72eb99786) |
-| Batch | CAAYAWZJLBAPDC4Z6IZB5CXCKQSFR6GGOYA3MN4EUDGTXJOZ4PMAJ7ZA | [Valid](https://stellar.expert/explorer/testnet/tx/772c185ea392b7954ae31c7640cdccdabafc2709fc90e53707c4f491fe8578ac) · [Tampered](https://stellar.expert/explorer/testnet/tx/775c938d0a5623d3a41a3d871468562db6dc7d07859dd138ff4ae468172dae16) |
-| Registry | CCRIV5U7PDMGBYSVQQOE6YRFIIZZ4DN4PERMM6FDMDMOKZJ77QELUESW | [Record](https://stellar.expert/explorer/testnet/tx/de5e6184140b8f075b5f326178ee6cb07ef5daf8f70525c8bbe1e791657a400e) |
+| Single | [CBEZNJK5YALLRJEER2ZEYFTJIPOKOELJA2ITEUSLUTWVFEZIQMKJVKA7](docs/testnet.md) | [Valid](https://stellar.expert/explorer/testnet/tx/e1e6b1ff078474fcb7a5f4f5cc3d98f75374744d0133b651b3d0cae72eb99786) |
+| Batch | [CAAYAWZJLBAPDC4Z6IZB5CXCKQSFR6GGOYA3MN4EUDGTXJOZ4PMAJ7ZA](docs/testnet.md) | [Valid](https://stellar.expert/explorer/testnet/tx/772c185ea392b7954ae31c7640cdccdabafc2709fc90e53707c4f491fe8578ac) · [Tampered](https://stellar.expert/explorer/testnet/tx/775c938d0a5623d3a41a3d871468562db6dc7d07859dd138ff4ae468172dae16) |
+| Registry | [CCRIV5U7PDMGBYSVQQOE6YRFIIZZ4DN4PERMM6FDMDMOKZJ77QELUESW](docs/testnet.md) | [Record](https://stellar.expert/explorer/testnet/tx/de5e6184140b8f075b5f326178ee6cb07ef5daf8f70525c8bbe1e791657a400e) |
 
 [Deployment log](docs/testnet.md) · [20 API submissions](bench/e2e.json), including four repeats.
 

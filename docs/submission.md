@@ -4,9 +4,9 @@ Many ZK proofs in, one verified batch out.
 
 ## Project description
 
-Issuers and registries checking many proofs against a common verifying key pay for repeated verification. SLUICE accepts Groth16 membership proofs, combines the verification equations in one Soroban call, then splits rejected batches until it isolates invalid entries. An administrator can record a digest against a verified batch. A holder can check a private balance against a tree of hashed leaves in the browser.
+SLUICE verifies BN254 Groth16 proofs on Stellar testnet. It groups membership proofs and [isolates rejected entries](../bench/console.json). A [sample registry](testnet.md) records an administrator's association between a digest and a verified batch.
 
-The demo uses a depth-eight Circom circuit and a 64-bit balance range check. The Rust verifier uses native BN254 host functions. Fiat-Shamir challenges bind the verifying key, ordered proofs, public inputs and position. A Node service persists signed transactions and proof status in SQLite. The React console streams status updates from the service.
+The batching math is established. SLUICE contributes a shared verification service for applications using the same key and measures its testnet costs, including the extra calls needed to isolate rejected proofs. The project makes no claim of a new cryptographic primitive.
 
 ## Evidence for judges
 
