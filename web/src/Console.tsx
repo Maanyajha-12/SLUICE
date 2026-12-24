@@ -69,14 +69,31 @@ function Holder() {
   const [key, setKey] = useState(''),
     [amount, setAmount] = useState(''),
     [msg, set] = useState('')
+  const [treeFailed, failTree] = useState(false)
   const [checking, busy] = useState(false)
   const [tree, load] = useState<{ leaves: string[]; root: string }>(),
     [verified, mark] = useState(-1)
   useEffect(() => {
     get('/tree.json')
-      .then(load)
-      .catch(() => set('Unable to load the tree.'))
+      .then((data) => {
+        if (!Array.isArray(data.leaves) || !data.root) throw Error('Invalid tree')
+        load(data)
+      })
+      .catch(() => failTree(true))
   }, [])
+  if (treeFailed)
+    return (
+      <p className="alert" role="alert">
+        Unable to load the holder tree. Reopen this view to retry.
+      </p>
+    )
+  if (!tree)
+    return (
+      <p className="alert" role="status">
+        Loading holder tree…
+      </p>
+    )
+  if (!tree.leaves.length) return <p className="alert">No holder leaves available.</p>
   async function run() {
     try {
       busy(true)
@@ -89,7 +106,7 @@ function Holder() {
         BigInt(amount) >= 2n ** 64n
       )
         throw Error('Enter a field element and unsigned 64-bit balance.')
-      const tree = await get('/tree.json')
+      if (!tree) return
       let leaf = poseidon2([BigInt(key), BigInt(amount)])
       let row: bigint[] = tree.leaves.map(BigInt)
       let i = row.indexOf(leaf)
@@ -102,7 +119,6 @@ function Holder() {
         row = Array.from({ length: row.length / 2 }, (_, j) => poseidon2(row.slice(2 * j, 2 * j + 2)))
         i >>= 1
       }
-      load(tree)
       const valid = leaf === BigInt(tree.root) && leaf === BigInt('0x' + demo.inputs[0][0])
       set(valid ? 'Inclusion verified' : 'Root mismatch')
       if (valid) mark(position)
@@ -170,14 +186,14 @@ function Records() {
     [verified, show] = useState('Checking testnet…')
   useEffect(() => {
     Promise.all([lookup(record), confirmed(batch)])
-      .then(([r, b]) => show(r && b ? 'Recorded · batch verified' : 'Record unavailable'))
+      .then(([r, b]) => show(r && b ? 'Recorded · batch verified' : 'No verified registry entry.'))
       .catch(() => show('Testnet unavailable'))
   }, [])
   return (
     <section className="entry">
       <div>
         <h2>Recorded entries</h2>
-        <p>{verified}</p>
+        <p role={verified === 'Testnet unavailable' ? 'alert' : 'status'}>{verified}</p>
         <code>{record}</code>
         <p>
           Batch {short(batch)} ·{' '}
@@ -218,40 +234,46 @@ function Records() {
     </section>
   )
 }
-function Costs({ rows }: { rows: Row[] }) {
-  const [csv, set] = useState(''),
-    [split, read] = useState<number[]>([])
+type CsvState = { state: 'loading' | 'failed' | 'ready'; rows: string[][] }
+function useCsv(path: string) {
+  const [data, set] = useState<CsvState>({ state: 'loading', rows: [] })
   useEffect(() => {
-    fetch('/isolation.csv')
-      .then((r) => (r.ok ? r.text() : ''))
-      .then((s) => {
-        if (s.startsWith('batch_size,'))
-          read(
-            s
-              .trim()
-              .split('\n')
-              .slice(1)
-              .map((line) => Number(line.split(',')[4])),
-          )
-      })
-      .catch(() => read([]))
-    fetch('/results.csv')
-      .then((r) => (r.ok ? r.text() : ''))
-      .then(set)
-      .catch(() => set(''))
-  }, [])
-  const points = csv.startsWith('batch_size,')
-    ? csv
-        .trim()
-        .split('\n')
-        .slice(1)
-        .map((line) => {
-          const r = line.split(',')
-          return [r[1] === 'baseline' ? 0 : Number(r[0]), Number(r[5])]
-        })
-    : rows
+    const controller = new AbortController()
+    async function read() {
+      const response = await fetch(path, { signal: controller.signal })
+      if (!response.ok) throw Error('CSV unavailable')
+      const text = (await response.text()).trim()
+      const [header, ...lines] = text.split(/\r?\n/)
+      const rows = lines.map((line) => line.split(','))
+      if (
+        (text && !header.startsWith('batch_size,')) ||
+        rows.some(
+          (r) =>
+            r.length !== 7 ||
+            ![0, 4, 5].every((i) => r[i].trim() && Number.isFinite(Number(r[i]))) ||
+            Number(r[0]) <= 0,
+        )
+      )
+        throw Error('Invalid CSV')
+      set({ state: 'ready', rows })
+    }
+    read().catch(() => {
+      if (!controller.signal.aborted) set({ state: 'failed', rows: [] })
+    })
+    return () => controller.abort()
+  }, [path])
+  return data
+}
+function Costs({ rows }: { rows: Row[] }) {
+  const csv = useCsv('/results.csv')
+  const isolation = useCsv('/isolation.csv')
+  const split = isolation.rows.map((r) => Number(r[4]))
+  const fallback = csv.state === 'failed' || (csv.state === 'ready' && !csv.rows.length)
+  const points = fallback
+    ? rows
         .filter((r) => r.status === 'valid' && r.size > 0 && Number.isFinite(r.fee_stroops))
         .map((r) => [r.size, r.fee_stroops / r.size])
+    : csv.rows.map((r) => [r[1] === 'baseline' ? 0 : Number(r[0]), Number(r[5])])
   const sizes = Array.from(new Set(points.map((r) => r[0])))
     .filter(Number.isFinite)
     .sort((a, b) => a - b)
@@ -263,14 +285,20 @@ function Costs({ rows }: { rows: Row[] }) {
     <div className="costs">
       <section>
         <h2>Mean fee per proof</h2>
-        <p>
-          {csv.startsWith('batch_size,')
-            ? 'Testnet · Single-proof baseline and five trials per batch size'
-            : 'Live testnet batches · awaiting benchmark CSV'}
-        </p>
-        {!sizes.length && <p>No settled batches yet.</p>}
+        {csv.state === 'loading' && <p role="status">Loading benchmark fees…</p>}
+        {csv.state === 'failed' && <p role="alert">Benchmark CSV unavailable.</p>}
+        {csv.state === 'ready' && (
+          <p>
+            {csv.rows.length
+              ? 'Testnet benchmark · mean fee by batch size'
+              : 'No benchmark rows available.'}
+          </p>
+        )}
+        {fallback && (
+          <p>{points.length ? 'Showing recent settled batches.' : 'No settled batch fees available.'}</p>
+        )}
         <Graph sizes={sizes} means={means} />
-        {sizes[0] === 0 && (
+        {sizes.length > 1 && sizes[0] === 0 && means[0] > 0 && (
           <>
             <p>
               At {sizes.at(-1)} proofs, the mean fee per proof was{' '}
@@ -282,6 +310,19 @@ function Costs({ rows }: { rows: Row[] }) {
           </>
         )}
       </section>
+      {isolation.state === 'loading' && (
+        <p className="alert" role="status">
+          Loading isolation fees…
+        </p>
+      )}
+      {isolation.state === 'failed' && (
+        <p className="alert" role="alert">
+          Isolation CSV unavailable.
+        </p>
+      )}
+      {isolation.state === 'ready' && !split.length && (
+        <p className="alert">No isolation rows available.</p>
+      )}
       {split.length > 0 && (
         <section>
           <h2>Isolation cost</h2>
@@ -304,21 +345,26 @@ export default function Console() {
   const [stats, statsSet] = useState<Record<string, number>>({}),
     [wallet, account] = useState('')
   const [notice, say] = useState(''),
-    [online, connected] = useState(false),
+    [apiState, setApiState] = useState<'loading' | 'ready' | 'failed'>('loading'),
     [busy, lock] = useState(false)
   const [filter, choose] = useState('All statuses'),
     [lookupMsg, report] = useState('')
   useEffect(() => {
     let timer: number
+    let sequence = 0
     async function refresh() {
+      const version = ++sequence
       try {
         const [p, b, s] = await Promise.all(['proofs', 'batches', 'stats'].map((x) => get('/v1/' + x)))
+        if (version !== sequence) return
+        if (!Array.isArray(p) || !Array.isArray(b) || !Number.isFinite(s?.total_proofs))
+          throw Error('Invalid API snapshot')
         show(p)
         list(b)
         statsSet(s)
-        connected(true)
+        setApiState('ready')
       } catch {
-        connected(false)
+        if (version === sequence) setApiState('failed')
       }
     }
     const stream = new EventSource('/v1/events')
@@ -326,13 +372,14 @@ export default function Console() {
       clearTimeout(timer)
       timer = window.setTimeout(refresh, 100)
     }
-    stream.onerror = () => connected(false)
+    stream.onerror = refresh
     stream.onopen = refresh
     refresh()
     const interval = setInterval(refresh, 5000)
     return () => {
       clearInterval(interval)
       clearTimeout(timer)
+      sequence++
       stream.close()
     }
   }, [])
@@ -370,6 +417,8 @@ export default function Console() {
       say(String(e))
     }
   }
+  const online = apiState === 'ready'
+  const hasSnapshot = stats.total_proofs != null
   const active = proofs.filter(pending)
   const bad = proofs.filter((p) => ['invalid', 'unresolved', 'error'].includes(p.status))
   const rows =
@@ -395,7 +444,7 @@ export default function Console() {
         <Brand />
         <span className="api">
           <Activity size={16} />
-          {online ? 'API connected' : 'Connecting to API…'}
+          {online ? 'API connected' : apiState === 'loading' ? 'Connecting to API…' : 'API unavailable'}
         </span>
         <small>Stellar Testnet</small>
         <button onClick={connect}>
@@ -412,7 +461,8 @@ export default function Console() {
         ))}
       </nav>
       <div className="disclosure">
-        <b>Demo mode</b> <span>Single-app scope</span> Simulated holder data · Pre-generated Groth16 proofs · Live testnet transactions
+        <b>Demo mode</b> <span>Single-app scope</span> Simulated holder data · Pre-generated Groth16
+        proofs · Live testnet transactions
       </div>
       {notice && (
         <p className="alert" role="status">
@@ -420,188 +470,210 @@ export default function Console() {
         </p>
       )}
       {!online && (
-        <p className="alert">
-          Waiting for the aggregator on port 8787. Retrying automatically.
-          {stats.total_proofs != null && ' Showing the last available snapshot.'}
+        <p className="alert" role={apiState === 'failed' ? 'alert' : 'status'}>
+          {apiState === 'loading'
+            ? 'Loading aggregator data for ' + pages[page] + '…'
+            : 'Aggregator unavailable for ' + pages[page] + '. Retrying automatically.'}
+          {!online && hasSnapshot && ' Showing the last available snapshot.'}
         </p>
       )}
       <main key={page}>
-        {page === 0 ? (
-          <>
-            <div className="spread">
-              <div>
-                <Title page={0} />
-                <p>Submit a membership proof or run a sample batch on Stellar testnet.</p>
-                <div className="intake-tools">
-                  <button disabled={busy || !online} onClick={() => send(8, true)}>
-                    Test a bad proof
-                  </button>
-                  <button className="primary" disabled={busy || !online} onClick={() => send(8)}>
-                    Submit 8 proofs
-                  </button>
-                  <label className="upload">
-                    <Upload size={16} />
-                    Upload JSON
-                    <input
-                      disabled={busy || !online}
-                      type="file"
-                      accept=".json"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0]
-                        if (f) send(1, false, f)
-                        e.target.value = ''
-                      }}
-                    />
-                  </label>
-                </div>
-              </div>
-              <Intake items={rows} />
-            </div>
-            {stats.unresolved_count > 0 && <p className="alert" role="status">Unresolved proofs · {stats.unresolved_count}</p>}
-            <div className="stats">
-              <Grid />
-              {[
-                ['Total proofs', 'total_proofs'],
-                ['Verified', 'valid_count'],
-                ['Invalid', 'invalid_count'],
-                ['Batches sent', 'batches_submitted'],
-              ].map(([label, key]) => (
-                <div key={key}>
-                  <span>{label}</span>
-                  <strong>
-                    <Figure value={stats[key] ?? '—'} />
-                  </strong>
-                </div>
-              ))}
-            </div>
-          </>
-        ) : (
+        {page < 3 && !hasSnapshot ? (
           <Title page={page} />
-        )}
-        {page === 1 && (
+        ) : (
           <>
-            <Aggregation online={online} active={active} batches={batches} proofs={proofs} />
-            {lookupMsg && (
-              <p className="alert" role="status">
-                {lookupMsg}
-              </p>
-            )}
-          </>
-        )}
-        {page === 2 && (
-          <div className="isolate">
-            <Isolation rows={rows} />
-            <section>
-              <h2>Isolated proofs</h2>
-              {online && !bad.length && (
-                <p>No rejected proofs in recent intake. Use “Test a bad proof” to run isolation.</p>
-              )}
-              {bad.map((p) => (
-                <p key={p.id}>
-                  <code>{short(p.id)}</code> · {p.status === 'unresolved' && 'Unresolved · '}{p.error || p.status}
-                  <br />
-                  Batch {short(p.batch_id)}
-                </p>
-              ))}
-            </section>
-          </div>
-        )}
-        {page < 3 && (
-          <section className="table">
-            <div className="tablehead">
-              <h2>{['Recent proofs', 'Batch history', 'Bisection steps'][page]}</h2>
-              {page === 0 && (
-                <select
-                  aria-label="Filter proof status"
-                  value={filter}
-                  onChange={(e) => choose(e.target.value)}
-                >
-                  {['All statuses', 'queued', 'batching', 'submitted', 'valid', 'invalid', 'unresolved', 'error'].map(
-                    (s) => (
-                      <option key={s}>{s}</option>
-                    ),
-                  )}
-                </select>
-              )}
-            </div>
-            <div className="scroll">
-              <table>
-                <thead>
-                  <tr>
-                    {(page === 0
-                      ? ['Proof ID', 'Status', 'Batch ID', 'Received', 'Transaction']
-                      : [
-                          'Batch ID',
-                          'Status',
-                          'Proofs',
-                          page === 1 ? 'Fee (stroops)' : 'Parent',
-                          'Transaction',
-                        ]
-                    ).map((t) => (
-                      <th key={t}>{t}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.id}>
-                      <td>
-                        <code title={r.id}>{short(r.id)}</code>
-                      </td>
-                      <td>
-                        <Status value={r.status} />
-                      </td>
-                      {page === 0 ? (
-                        <>
-                          <td>
-                            <code>{short(r.batch_id)}</code>
-                          </td>
-                          <td>{new Date(r.created_at).toLocaleTimeString()}</td>
-                          <td>
-                            <Tx hash={batches.find((b) => b.id === r.batch_id)?.tx_hash || ''} />
-                          </td>
-                        </>
-                      ) : (
-                        <>
-                          <td>{r.size}</td>
-                          <td>{page === 1 ? (r.fee_stroops ?? '—') : short(r.parent)}</td>
-                          <td>
-                            <Tx hash={r.tx_hash} />{' '}
-                            {page === 1 && r.status === 'valid' && (
-                              <button
-                                className="check"
-                                aria-label="Check batch"
-                                onClick={() => {
-                                  report('Checking…')
-                                  confirmed(r.id)
-                                    .then((v) =>
-                                      report(
-                                        short(r.id) + (v ? ' verified on testnet' : ' not recorded'),
-                                      ),
-                                    )
-                                    .catch((e) => report(String(e)))
-                                }}
-                              >
-                                <Check size={14} />
-                              </button>
-                            )}
-                          </td>
-                        </>
-                      )}
-                    </tr>
+            {page === 0 ? (
+              <>
+                <div className="spread">
+                  <div>
+                    <Title page={0} />
+                    <p>Submit a membership proof or run a sample batch on Stellar testnet.</p>
+                    <div className="intake-tools">
+                      <button disabled={busy || !online} onClick={() => send(8, true)}>
+                        Test a bad proof
+                      </button>
+                      <button className="primary" disabled={busy || !online} onClick={() => send(8)}>
+                        Submit 8 proofs
+                      </button>
+                      <label className="upload">
+                        <Upload size={16} />
+                        Upload JSON
+                        <input
+                          disabled={busy || !online}
+                          type="file"
+                          accept=".json"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0]
+                            if (f) send(1, false, f)
+                            e.target.value = ''
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </div>
+                  <Intake items={rows} />
+                </div>
+                {stats.unresolved_count > 0 && (
+                  <p className="alert" role="status">
+                    Unresolved proofs · {stats.unresolved_count}
+                  </p>
+                )}
+                <div className="stats">
+                  <Grid />
+                  {[
+                    ['Total proofs', 'total_proofs'],
+                    ['Verified', 'valid_count'],
+                    ['Invalid', 'invalid_count'],
+                    ['Batches sent', 'batches_submitted'],
+                  ].map(([label, key]) => (
+                    <div key={key}>
+                      <span>{label}</span>
+                      <strong>
+                        <Figure value={stats[key] ?? '—'} />
+                      </strong>
+                    </div>
                   ))}
-                </tbody>
-              </table>
-            </div>
-            {!rows.length && <p>{online ? 'No matching entries.' : 'Loading…'}</p>}
-          </section>
-        )}
-        {page === 3 && <Costs rows={batches} />}
-        {page === 4 && <Holder />}
-        {page === 5 && (
-          <>
-            <Records />
-            <Ledger rows={batches} />
+                </div>
+              </>
+            ) : (
+              <Title page={page} />
+            )}
+            {page === 1 && (
+              <>
+                <Aggregation online={online} active={active} batches={batches} proofs={proofs} />
+                {lookupMsg && (
+                  <p className="alert" role="status">
+                    {lookupMsg}
+                  </p>
+                )}
+              </>
+            )}
+            {page === 2 && (
+              <div className="isolate">
+                <Isolation rows={rows} />
+                <section>
+                  <h2>Isolated proofs</h2>
+                  {online && !bad.length && (
+                    <p>No rejected proofs in recent intake. Use “Test a bad proof” to run isolation.</p>
+                  )}
+                  {bad.map((p) => (
+                    <p key={p.id}>
+                      <code>{short(p.id)}</code> · {p.status === 'unresolved' && 'Unresolved · '}
+                      {p.error || p.status}
+                      <br />
+                      Batch {short(p.batch_id)}
+                    </p>
+                  ))}
+                </section>
+              </div>
+            )}
+            {page < 3 && (
+              <section className="table">
+                <div className="tablehead">
+                  <h2>{['Recent proofs', 'Batch history', 'Bisection steps'][page]}</h2>
+                  {page === 0 && (
+                    <select
+                      aria-label="Filter proof status"
+                      value={filter}
+                      onChange={(e) => choose(e.target.value)}
+                    >
+                      {[
+                        'All statuses',
+                        'queued',
+                        'batching',
+                        'submitted',
+                        'valid',
+                        'invalid',
+                        'unresolved',
+                        'error',
+                      ].map((s) => (
+                        <option key={s}>{s}</option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+                <div className="scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        {(page === 0
+                          ? ['Proof ID', 'Status', 'Batch ID', 'Received', 'Transaction']
+                          : [
+                              'Batch ID',
+                              'Status',
+                              'Proofs',
+                              page === 1 ? 'Fee (stroops)' : 'Parent',
+                              'Transaction',
+                            ]
+                        ).map((t) => (
+                          <th key={t}>{t}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((r) => (
+                        <tr key={r.id}>
+                          <td>
+                            <code title={r.id}>{short(r.id)}</code>
+                          </td>
+                          <td>
+                            <Status value={r.status} />
+                          </td>
+                          {page === 0 ? (
+                            <>
+                              <td>
+                                <code>{short(r.batch_id)}</code>
+                              </td>
+                              <td>{new Date(r.created_at).toLocaleTimeString()}</td>
+                              <td>
+                                <Tx hash={batches.find((b) => b.id === r.batch_id)?.tx_hash || ''} />
+                              </td>
+                            </>
+                          ) : (
+                            <>
+                              <td>{r.size}</td>
+                              <td>{page === 1 ? (r.fee_stroops ?? '—') : short(r.parent)}</td>
+                              <td>
+                                <Tx hash={r.tx_hash} />{' '}
+                                {page === 1 && r.status === 'valid' && (
+                                  <button
+                                    className="check"
+                                    aria-label="Check batch"
+                                    onClick={() => {
+                                      report('Checking…')
+                                      confirmed(r.id)
+                                        .then((v) =>
+                                          report(
+                                            short(r.id) + (v ? ' verified on testnet' : ' not recorded'),
+                                          ),
+                                        )
+                                        .catch((e) => report(String(e)))
+                                    }}
+                                  >
+                                    <Check size={14} />
+                                  </button>
+                                )}
+                              </td>
+                            </>
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {!rows.length && (
+                  <p>{['No matching proofs.', 'No batches yet.', 'No bisection steps yet.'][page]}</p>
+                )}
+              </section>
+            )}
+            {page === 3 && <Costs rows={batches} />}
+            {page === 4 && <Holder />}
+            {page === 5 && (
+              <>
+                <Records />
+                {hasSnapshot && <Ledger rows={batches} />}
+              </>
+            )}
           </>
         )}
       </main>

@@ -21,3 +21,7 @@ The single-proof test checks infinity, a canonical off-curve G1 input and a malf
 ## Key binding
 
 The contract derives the SHA-256 digest from the XDR encoding of its initialized verifying key. Callers supply proofs, public inputs and a batch ID. There is no caller-supplied digest. The batch test checks that the substituted key produces a different digest, then submits the same proofs and public inputs to an instance initialized with that key. It requires false, no event and no verified record. This tests the public interface without adding a test-only contract argument.
+
+## Console states
+
+With Chrome installed and the project environment active, run `(cd web && node check-states.mjs)`. The test starts its own Vite server. It delays requests, returns empty collections, and fails the API and both fee CSVs. It also checks the holder tree and a failed registry RPC. All six views must remain navigable.
