@@ -1,3 +1,4 @@
+use soroban_sdk::{xdr::ToXdr, testutils::Events as _};
 use serde_json::Value;
 use sluice_verifier::{Proof, Verifier, VerifierClient, VerifyingKey};
 use soroban_sdk::{testutils::Address as _, vec, Address, BytesN, Env};
@@ -83,6 +84,7 @@ fn batch_matches_individual_verification() {
         if [2,5,16].contains(&(i+1)) {
             let batch = key(i as u8+1);
             assert!(client.verify_batch(&proofs, &inputs, &batch));
+            assert_eq!(e.events().all().events().len(), 1);
             assert!(client.is_verified(&batch));
         }
         if i == 4 {
@@ -103,9 +105,14 @@ fn batch_matches_individual_verification() {
             assert!(!client.verify_batch(&proofs, &altered, &key(0)));
             let other = e.register(Verifier, (&admin,));
             let wrong = VerifierClient::new(&e, &other);
+            let digest = |key: &VerifyingKey| e.crypto().sha256(&key.clone().to_xdr(&e)).to_bytes();
+            let expected = digest(&vk);
             vk.alpha = vk.ic.get(1).unwrap();
+            assert_ne!(digest(&vk), expected);
             wrong.initialize(&admin, &vk);
             assert!(!wrong.verify_batch(&proofs, &inputs, &key(0)));
+            assert!(e.events().all().events().is_empty());
+            assert!(!wrong.is_verified(&key(0)));
         }
     }
     for _ in 16..33 {

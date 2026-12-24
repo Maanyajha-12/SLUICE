@@ -17,3 +17,7 @@ rejected path
 ## Point validation
 
 The single-proof test checks infinity, a canonical off-curve G1 input and a malformed G2 input. Each call returns false. G1 uses the Soroban on-curve host predicate before pairing. This is a pre-pairing check, not rejection before every host call.
+
+## Key binding
+
+The contract derives the SHA-256 digest from the XDR encoding of its initialized verifying key. Callers supply proofs, public inputs and a batch ID. There is no caller-supplied digest. The batch test checks that the substituted key produces a different digest, then submits the same proofs and public inputs to an instance initialized with that key. It requires false, no event and no verified record. This tests the public interface without adding a test-only contract argument.
