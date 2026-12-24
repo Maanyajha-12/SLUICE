@@ -1,0 +1,37 @@
+# Stellar testnet, 2026-12-23
+
+Single-app Groth16 instance using [the committed key](../circuits/primary/build/vk.json).
+
+Contract CBEZNJK5YALLRJEER2ZEYFTJIPOKOELJA2ITEUSLUTWVFEZIQMKJVKA7
+
+- [Upload](https://stellar.expert/explorer/testnet/tx/a4d41eb7917f37365f53de8a3bb753596b055c3bb3e917d513486bd0e5b7ebb1)
+- [Deployment](https://stellar.expert/explorer/testnet/tx/04d02bc7349291389ca9dfb847f70fa1bd24d8816f2bca525fbcfa3579808817)
+- [Initialization](https://stellar.expert/explorer/testnet/tx/9e28345f1961ea4822aacbcf2ec91552402ee08cd6916370f7bc8769ad704a11)
+
+| Input | Result | CPU instruction budget | Charged stroops |
+|---|---|---:|---:|
+| [Valid](https://stellar.expert/explorer/testnet/tx/e1e6b1ff078474fcb7a5f4f5cc3d98f75374744d0133b651b3d0cae72eb99786) | true | 27994364 | 10667 |
+| [Replaced C](https://stellar.expert/explorer/testnet/tx/dde369886695ff98d3276f9c3857a53deb178f5842cda95ebdd1b5af48d01e29) | false | 27994364 | 10667 |
+
+CPU is the simulation-derived instructions field in each submitted transaction envelope, read via stellar tx fetch. It is a budget, not an exact executed instruction count. Fees are the final charged amounts from stellar contract invoke --cost.
+
+## Batch instance
+
+Contract CAAYAWZJLBAPDC4Z6IZB5CXCKQSFR6GGOYA3MN4EUDGTXJOZ4PMAJ7ZA
+
+- [Upload](https://stellar.expert/explorer/testnet/tx/e22753cacc9acadda1a2795906ac00dbe8bbf3141873525ca6aa57ba7459045b)
+- [Deployment](https://stellar.expert/explorer/testnet/tx/dd6bcc0fc54d625cb50c79c4f7972f1a0dfb8ece0497e2ba0caa78f8c5f1560e)
+- [Initialization](https://stellar.expert/explorer/testnet/tx/ab2aeb13f3eb15876737d06c8d3ae2df260f7069824b2bb0af25a4e8f84a2a92)
+- [Five valid proofs](https://stellar.expert/explorer/testnet/tx/772c185ea392b7954ae31c7640cdccdabafc2709fc90e53707c4f491fe8578ac) returned true, charged 43,885 stroops. Batch ID b9f82893d7eb2264f3c5c3a7f755c3ec2538f88d0e65601c86f25119010fbccd.
+- [One tampered proof in five](https://stellar.expert/explorer/testnet/tx/775c938d0a5623d3a41a3d871468562db6dc7d07859dd138ff4ae468172dae16) returned false, charged 27,576 stroops. Batch ID 9fba76c945ee891263f0dc93e7f55fa0f38f9c8ad27caba4e4e7b58dbdf1eeca.
+
+## HTTP run
+
+[All 20 requests and transitions](../bench/e2e.json) reached valid in batches of [eight](https://stellar.expert/explorer/testnet/tx/02cd2d7b5e5a034688703d57d65215a7046370629b9ea1ab4fa5999953d1c81e), [eight](https://stellar.expert/explorer/testnet/tx/392c3ebb42cacc52eff73bf18e054d6199768ca652bddc31c8c4da4cba6a7524) and [four](https://stellar.expert/explorer/testnet/tx/c8188e4c3b446781bf29ff1939082822f99934f7e22036d64c91ffdee98d4f93). Used 16 different proofs then repeated four. CPU comes from simulation and fees from transaction results.
+
+## Registry
+
+Contract CCRIV5U7PDMGBYSVQQOE6YRFIIZZ4DN4PERMM6FDMDMOKZJ77QELUESW
+
+[Deployment](https://stellar.expert/explorer/testnet/tx/1ef24f6221bafd68689a0f9dead8313119dbc5c66066d6212b0155b2d55267b6) and [initialization](https://stellar.expert/explorer/testnet/tx/6b0d2dcba90b16b15d49df9f1f8c09dcac64876a3e34b32189a5e932e93c42e1) preceded the [record_added event](https://stellar.expert/explorer/testnet/tx/de5e6184140b8f075b5f326178ee6cb07ef5daf8f70525c8bbe1e791657a400e) for the five-proof batch above. Read-only is_recorded returned true for digest 1c7c3c9bf3e285081739cf2be29350646e11621b02fcffb5566901f82259a65f.
+The [console run](../bench/console.json) submitted eight valid proofs followed by eight containing one altered proof. The second batch isolated one rejection and seven valid siblings.
