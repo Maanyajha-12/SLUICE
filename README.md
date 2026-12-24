@@ -6,6 +6,8 @@
 
 SLUICE verifies BN254 Groth16 proofs on Stellar testnet. It groups membership proofs and [isolates rejected entries](bench/console.json). A [sample registry](docs/testnet.md) records an administrator's association between a digest and a verified batch.
 
+The batching math is established. SLUICE contributes a shared verification service for applications using the same key and measures its testnet costs, including the extra calls needed to isolate rejected proofs. The project makes no claim of a new cryptographic primitive.
+
 ## Who it's for
 
 Issuers and registries that check many proofs against one public verifying key. This single-app demo proves membership of a key and a 64-bit balance under a public Merkle root.
