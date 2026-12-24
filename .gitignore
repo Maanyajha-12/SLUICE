@@ -13,5 +13,5 @@ circuits/*/build/*
 test_snapshots/
 web/dist/
 
-/Foldgate.bundle
-/Foldgate.zip
+/*.bundle
+/*.zip

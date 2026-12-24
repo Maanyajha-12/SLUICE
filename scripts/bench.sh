@@ -3,7 +3,7 @@ set -euo pipefail
 source scripts/env.sh
 export SLUICE_VERIFIER_ID=${SLUICE_VERIFIER_ID:-CAAYAWZJLBAPDC4Z6IZB5CXCKQSFR6GGOYA3MN4EUDGTXJOZ4PMAJ7ZA}
 if [[ -z ${SLUICE_SUBMITTER_SECRET:-} ]]; then
- SLUICE_SUBMITTER_SECRET=$(stellar keys secret "${TESTNET_IDENTITY:-foldgate-testnet}")
+ SLUICE_SUBMITTER_SECRET=$(stellar keys secret "${TESTNET_IDENTITY:-sluice-testnet}")
  export SLUICE_SUBMITTER_SECRET
 fi
 node bench/run.ts

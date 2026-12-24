@@ -1,10 +1,10 @@
-# Foldgate
+# SLUICE
 
 **Many ZK proofs in, one verified batch out.**
 
 ## What it is
 
-Foldgate verifies BN254 Groth16 proofs on Stellar testnet. It groups membership proofs and [isolates rejected entries](bench/console.json). A [sample registry](docs/testnet.md) records an administrator's association between a digest and a verified batch.
+SLUICE verifies BN254 Groth16 proofs on Stellar testnet. It groups membership proofs and [isolates rejected entries](bench/console.json). A [sample registry](docs/testnet.md) records an administrator's association between a digest and a verified batch.
 
 ## Who it's for
 
@@ -19,7 +19,7 @@ Circom → snarkjs → HTTP intake → SQLite queue → Stellar RPC → Soroban 
                        └── local holder check
 ```
 
-See [protocol and data flow](docs/architecture.md), [encoding](docs/vectors/encoding.md), [sources](docs/sources.md) and [decisions](docs/decisions.md). The original project name was Sluice. Configuration retains SLUICE_* names.
+See [protocol and data flow](docs/architecture.md), [encoding](docs/vectors/encoding.md), [sources](docs/sources.md) and [decisions](docs/decisions.md).
 
 ## How to run
 
@@ -30,7 +30,7 @@ make setup
 make demo
 ```
 
-Open http://127.0.0.1:5173. Use **Submit 8 proofs**, then **Test a bad proof** and open **Failure isolation**. Under **Holder check**, select **Use demo holder** and **Check inclusion**. The registry page checks the published event and supports digest lookup. The default submitter is a Friendbot-funded Stellar CLI identity named foldgate-testnet, created if absent. Only use testnet credentials. The wallet connection is optional. The submitter signs batch transactions.
+Open http://127.0.0.1:5173 and select **Launch Console**, or go directly to http://127.0.0.1:5173/console. Use **Submit 8 proofs**, then **Test a bad proof** and open **Failure isolation**. Under **Holder check**, select **Use demo holder** and **Check inclusion**. The registry page checks the published event and supports digest lookup. The default submitter is a Friendbot-funded Stellar CLI identity named sluice-testnet, created if absent. Only use testnet credentials. The wallet connection is optional. The submitter signs batch transactions.
 
 - Run `make test` for [parity](docs/vectors/poseidon.md), [verifier](contracts/sluice-verifier/tests/single.rs), [registry](contracts/sample-registry/src/lib.rs), [isolation](aggregator/tests/settle.mjs), [API](aggregator/tests/queue.mjs), [frontend](web/test.mjs), TypeScript build and [benchmark checks](bench/check.mjs).
 - Run `source scripts/env.sh` for interactive tools. With Chrome installed and a verified batch in the running demo, run `node web/check.mjs` for all six views. Run `make clean-check` to check setup and startup from a new clone.
@@ -76,11 +76,10 @@ The demo uses depth 8. Production depth should be the ceiling of log2 of maximum
 
 ## Status
 
-[Two-minute demo](docs/Foldgate.mp4) · [Audit notes](docs/audit.md)
+[Archived walkthrough of the previous interface](docs/SLUICE.mp4) · [Audit notes](docs/audit.md)
 
 Single-app testnet demo. A second integration remains unconfirmed. The console uses pre-generated proofs over SIMULATED holder records, also used in the circuit, verifier, API and benchmark fixtures. MOCK verification is limited to isolation, queue and registry unit tests. MOCK authorization is limited to native contract tests. [Call counts](bench/bisection.csv) use the MOCK verifier. The testnet transactions use actual proofs and signatures.
 
 ## License
 
 [MIT](LICENSE). The adapted Stellar Scaffold template retains its [Apache license](web/LICENSE-scaffold).
-# SLUICE

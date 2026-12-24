@@ -127,7 +127,9 @@ impl Verifier {
         let Some(vk): Option<VerifyingKey> = env.storage().instance().get(&symbol_short!("vk"))
             else { return false; };
         let group = env.crypto().bn254();
-        let mut transcript = Bytes::from_slice(&env, b"Foldgate/Groth16/BN254/v1");
+        // The deployed v1 domain is protocol data. Keep these bytes stable across renames.
+        const V1_DOMAIN: &[u8] = &[0x46, 0x6f, 0x6c, 0x64, 0x67, 0x61, 0x74, 0x65, 0x2f, 0x47, 0x72, 0x6f, 0x74, 0x68, 0x31, 0x36, 0x2f, 0x42, 0x4e, 0x32, 0x35, 0x34, 0x2f, 0x76, 0x31];
+        let mut transcript = Bytes::from_slice(&env, V1_DOMAIN);
         transcript.append(&env.crypto().sha256(&vk.clone().to_xdr(&env)).to_bytes().to_bytes());
         transcript.append(&proofs.clone().to_xdr(&env));
         transcript.append(&public_inputs.clone().to_xdr(&env));

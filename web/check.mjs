@@ -1,4 +1,5 @@
 import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
 const browser=await chromium.launch({channel:'chrome',headless:true})
 const page=await browser.newPage({viewport:{width:1360,height:850}})
 page.on('pageerror',err=>console.log(err.message))
@@ -6,8 +7,27 @@ page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,150))})
 const click=label=>page.getByText(label,{exact:true}).first().click()
 const see=label=>page.getByText(label,{exact:true}).first().waitFor({timeout:20000})
 try{
+ const requests=[]
+ page.on('request',req=>{if(new URL(req.url()).pathname.startsWith('/v1/')) requests.push(req.url())})
  await page.goto('http://127.0.0.1:5173/')
+ await page.getByRole('heading',{name:'Silent Verification.'}).waitFor()
+ await page.locator('.pixel-hero canvas').waitFor()
+ assert.equal(await page.locator('aside, table').count(),0)
+ assert.equal(await page.getByRole('link',{name:'View GitHub'}).getAttribute('href'),'https://github.com/Maanyajha-12/SLUICE')
+ for(const [width,height] of [[568,320],[844,390],[390,844],[1360,850]]){
+   await page.setViewportSize({width,height})
+   await page.waitForFunction(([w,h])=>{const c=document.querySelector(".pixel-hero canvas"); return c.width===w && c.height===h},[width,height],{timeout:3000})
+   assert.deepEqual(await page.locator('.pixel-hero canvas').boundingBox(),{x:0,y:0,width,height})
+ }
+ assert.deepEqual(requests,[])
+ await page.getByRole('link',{name:'Launch Console'}).click()
+ await page.waitForURL('**/console')
  await see('API connected')
+ const node=page.locator('.network .point').last()
+ if(await node.count()){
+   await node.click()
+   assert.equal(await node.getAttribute('aria-pressed'),'true')
+ }
  await page.screenshot({path:'.tools/console.png'})
  if(process.env.SUBMIT_DEMO){
    await click('Submit 8 proofs')
@@ -17,20 +37,39 @@ try{
    await see('8 queued for verification')
  }
  await click('Batch builder')
+ await page.getByLabel('Inspect batch').selectOption({index:1})
+ assert.match(await page.locator('.funnel text').textContent(),/^\d+$/)
  await page.getByLabel('Check batch').first().click()
  await page.getByText(/verified on testnet/).first().waitFor()
  await click('Failure isolation')
  await see('Bisection steps')
+ const fork=page.locator('.branches button[aria-expanded]').first()
+ if(await fork.count()){
+   await fork.click()
+   assert.equal(await fork.getAttribute('aria-expanded'),'false')
+   await fork.click()
+ }
  await click('Cost per proof')
  await see('Mean fee per proof')
+ const bar=page.locator('.bars button').first()
+ await bar.click()
+ assert.equal(await bar.getAttribute('aria-pressed'),'true')
  await click('Holder check')
+ await page.getByLabel('Branch 1',{exact:true}).click()
+ await page.getByText(/Leaf 16 .*Zero padding/).waitFor()
  await click('Use demo holder')
  await click('Check inclusion')
  await see('Inclusion verified')
+ await page.locator('.merkle .beam').first().waitFor({state:'attached'})
  await click('Registry')
  await click('Look up digest')
  await see('Recorded')
  await see('Recorded · batch verified')
+ const tx=page.locator('.ledger .scroll button').last()
+ await tx.click()
+ const hash=await page.locator('.ledger code').first().innerText()
+ await page.getByLabel('Filter transactions').fill(hash)
+ assert.equal(await page.locator('.ledger .scroll button').count(),1)
  await click('Connect wallet')
  await page.waitForTimeout(1200)
  await page.screenshot({path:'.tools/kit.png'})

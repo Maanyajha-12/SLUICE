@@ -1,5 +1,5 @@
 {
-  "name": "foldgate-console",
+  "name": "sluice-console",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,6 +8,10 @@
   },
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "2.5.0",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@stellar/stellar-sdk": "17.5.0",
     "lucide-react": "^0.577.0",
     "poseidon-lite": "0.3.0",
@@ -15,10 +19,12 @@
     "react-dom": "^19.2.6"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.2.15",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.0",
     "playwright-core": "^1.58.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
     "vite-plugin-node-polyfills": "^0.28.0",

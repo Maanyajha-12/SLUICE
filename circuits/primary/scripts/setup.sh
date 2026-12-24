@@ -13,6 +13,6 @@ echo "$hash  pot.ptau" | b2sum -c
 umask 077
 if [[ ! -f final.zkey ]]; then
  snarkjs groth16 setup membership.r1cs pot.ptau initial.zkey
- node -e 'console.log(require("crypto").randomBytes(64).toString("hex"))' | snarkjs zkey contribute initial.zkey final.zkey --name=Foldgate | tee contribution.log
+ node -e 'console.log(require("crypto").randomBytes(64).toString("hex"))' | snarkjs zkey contribute initial.zkey final.zkey --name=SLUICE | tee contribution.log
 fi
 snarkjs zkey export verificationkey final.zkey local-vk.json

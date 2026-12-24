@@ -8,7 +8,7 @@ Circom 2.2.3 --O2 reported 2,240 nonlinear and zero linear constraints, 2,250 wi
 
 ## Batch verification
 
-The transcript starts with ASCII Foldgate/Groth16/BN254/v1, SHA-256 of the XDR-encoded verifying key, then XDR of the full proofs vector and XDR of the public input matrix. Append a zero-based u32 big-endian index for each SHA-256 challenge. Reduce modulo BN254 Fr and reject a zero challenge.
+The transcript starts with the deployed v1 domain bytes (hex `466f6c64676174652f47726f746831362f424e3235342f7631`), SHA-256 of the XDR-encoded verifying key, then XDR of the full proofs vector and XDR of the public input matrix. Append a zero-based u32 big-endian index for each SHA-256 challenge. Reduce modulo BN254 Fr and reject a zero challenge.
 
 Each weighted A keeps its own B. The remaining three terms pair the negative weighted alpha, IC and C sums with beta, gamma and delta. IC is evaluated per proof first. The IC and C reductions use G1 MSM. There are b + 3 pairing terms, while input validation and IC computation grow with b. Duplicate valid proofs pass because each position has its own challenge. There is no uniqueness claim.
 

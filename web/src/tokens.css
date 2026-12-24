@@ -1,0 +1,32 @@
+:root {
+  --chocolate: #3B2418;
+  --cream: #F2E8DA;
+  --blue: #8EC5FF;
+  --ui-font: Inter, "Helvetica Neue", Arial, sans-serif;
+  --page: var(--chocolate);
+  --surface: color-mix(in srgb, var(--cream) 5%, var(--page));
+  --ink: var(--cream);
+  --subtle: color-mix(in srgb, var(--cream) 75%, var(--page));
+  --border: color-mix(in srgb, var(--cream) 20%, transparent);
+  --accent: var(--blue);
+  --highlight: color-mix(in srgb, var(--accent) 13%, transparent);
+  --hero-muted: var(--cream);
+  --hero-accent: var(--blue);
+  --hero-background: var(--chocolate);
+  --hero-shadow: var(--chocolate);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px var(--ui-font); }
+a.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font: 800 23px/1 var(--ui-font);
+  letter-spacing: .055em;
+  text-decoration: none;
+}
+.brand svg { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+::selection { background: var(--accent); color: var(--page); }
