@@ -35,3 +35,22 @@ Contract CCRIV5U7PDMGBYSVQQOE6YRFIIZZ4DN4PERMM6FDMDMOKZJ77QELUESW
 
 [Deployment](https://stellar.expert/explorer/testnet/tx/1ef24f6221bafd68689a0f9dead8313119dbc5c66066d6212b0155b2d55267b6) and [initialization](https://stellar.expert/explorer/testnet/tx/6b0d2dcba90b16b15d49df9f1f8c09dcac64876a3e34b32189a5e932e93c42e1) preceded the [record_added event](https://stellar.expert/explorer/testnet/tx/de5e6184140b8f075b5f326178ee6cb07ef5daf8f70525c8bbe1e791657a400e) for the five-proof batch above. Read-only is_recorded returned true for digest 1c7c3c9bf3e285081739cf2be29350646e11621b02fcffb5566901f82259a65f.
 The [console run](../bench/console.json) submitted eight valid proofs followed by eight containing one altered proof. The second batch isolated one rejection and seven valid siblings.
+
+## Combined deployment on 2026-12-25
+
+The default demo continues to use the original contracts. This independent testnet run used the published proof fixtures.
+
+- Verifier id `CCSIBN6HZWPFDKHBBPNIIW5QB3DY7KEDOB7DUP7VTKGYFCN3FC3GAU4V`
+- Registry id `CDGNEFISKKHIC6JSIGY5BLSJ3252BB2LFAYSQQCRMUEY2DUTST22XUFT`
+- Batch id `a0428d2dd946f4ca07745575b20986ced204acb9b8e8f8de9ba568c301a9e80b`
+- Record digest `7cc67fdf3c7fd7340d8d4cf6c5a210568a4e3ec510fe5e96af1fadc67f3fc3b9`
+
+- [Verifier deployment · b245a4d50bf03f626dc99d777c040410a48d1c450e35a9ef90f6a38169e944e7](https://stellar.expert/explorer/testnet/tx/b245a4d50bf03f626dc99d777c040410a48d1c450e35a9ef90f6a38169e944e7)
+- [Verifier initialization · e11756a7c983f89a6a5576cb8eb73f1811995822e7156bc3ba3ac074d67cb771](https://stellar.expert/explorer/testnet/tx/e11756a7c983f89a6a5576cb8eb73f1811995822e7156bc3ba3ac074d67cb771)
+- [Valid proof · 633a8566372a9834f2685f37a75adc06d78bbed014014083dd6d67c5bc50a7ec](https://stellar.expert/explorer/testnet/tx/633a8566372a9834f2685f37a75adc06d78bbed014014083dd6d67c5bc50a7ec)
+- [Tampered proof · a2576f39fd956971a27f74c058515ec4ef57da7077b005cbb8172291dc5af8d1](https://stellar.expert/explorer/testnet/tx/a2576f39fd956971a27f74c058515ec4ef57da7077b005cbb8172291dc5af8d1)
+- [Verified batch · 04c990d97c027663199a612e5411160a35d09840d0b7f577ddef16f36e6dc32e](https://stellar.expert/explorer/testnet/tx/04c990d97c027663199a612e5411160a35d09840d0b7f577ddef16f36e6dc32e)
+- [Rejected batch · 9fe12d609416c3a5869396c539ac2b442c1c470dff740aeee0f1126266151dc7](https://stellar.expert/explorer/testnet/tx/9fe12d609416c3a5869396c539ac2b442c1c470dff740aeee0f1126266151dc7)
+- [Registry deployment · 726cf8f33ff750f8cd0735f9230fd4d61ea477b9426a07010f971441b06afa61](https://stellar.expert/explorer/testnet/tx/726cf8f33ff750f8cd0735f9230fd4d61ea477b9426a07010f971441b06afa61)
+- [Registry initialization · 5adf92739357374d9918f5a6c74d24a33b94f22ef25ac3aeae6ebe66fd7803ea](https://stellar.expert/explorer/testnet/tx/5adf92739357374d9918f5a6c74d24a33b94f22ef25ac3aeae6ebe66fd7803ea)
+- [Record call · 1cef5a7b1642bc7c1e115249d0423096e4cde5b7dda9fb752982739922571a0c](https://stellar.expert/explorer/testnet/tx/1cef5a7b1642bc7c1e115249d0423096e4cde5b7dda9fb752982739922571a0c)
