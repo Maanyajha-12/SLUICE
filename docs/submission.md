@@ -20,4 +20,6 @@ The batching math is established. SLUICE contributes a shared verification servi
 
 ## Scope
 
-One application, simulated holder data, genuine proofs and testnet transactions. The trusted setup has one local circuit-specific contribution. Custodians must authenticate roots and registry administrators must check record associations. The software has not been audited. See the [trust assumptions](trust-model.md) and [implementation decisions](decisions.md).
+SLUICE verified proofs from [JonathanOkz/soroban-groth16-verifier’s published circuit](https://github.com/JonathanOkz/soroban-groth16-verifier/tree/4405f23f7f8b91d03aaa12046345f2e51c8c03c4) on Stellar testnet. This is a **test circuit, not an external integration**. Sealstep links the multiplication demo as a feasibility check. Its proposed gold workflow and Shielded Protocol are outside this demonstration. No partnership is implied.
+
+The membership demo uses simulated holder data, genuine proofs and testnet transactions. The trusted setup has one local circuit-specific contribution. Custodians must authenticate roots and registry administrators must check record associations. The software has not been audited. See the [trust assumptions](trust-model.md) and [implementation decisions](decisions.md).

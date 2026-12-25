@@ -54,3 +54,16 @@ The default demo continues to use the original contracts. This independent testn
 - [Registry deployment · 726cf8f33ff750f8cd0735f9230fd4d61ea477b9426a07010f971441b06afa61](https://stellar.expert/explorer/testnet/tx/726cf8f33ff750f8cd0735f9230fd4d61ea477b9426a07010f971441b06afa61)
 - [Registry initialization · 5adf92739357374d9918f5a6c74d24a33b94f22ef25ac3aeae6ebe66fd7803ea](https://stellar.expert/explorer/testnet/tx/5adf92739357374d9918f5a6c74d24a33b94f22ef25ac3aeae6ebe66fd7803ea)
 - [Record call · 1cef5a7b1642bc7c1e115249d0423096e4cde5b7dda9fb752982739922571a0c](https://stellar.expert/explorer/testnet/tx/1cef5a7b1642bc7c1e115249d0423096e4cde5b7dda9fb752982739922571a0c)
+
+## Phase 7 multiplication test circuit
+
+2026-12-25 · SLUICE verified proofs from [JonathanOkz/soroban-groth16-verifier’s published circuit](https://github.com/JonathanOkz/soroban-groth16-verifier/tree/4405f23f7f8b91d03aaa12046345f2e51c8c03c4) on Stellar testnet. This is a **test circuit, not an external integration**. Sealstep links the multiplication demo as a feasibility check. Its proposed gold workflow and Shielded Protocol are outside this demonstration. No partnership is implied.
+
+Separate verifier `CAGFFGFXW6U7BECOBFERNFWU5QIBHAEY3W4UV264LE2DNF7BBZCXK4TK`. The [receipts](../adapters/secondary/testnet.json) include the batch IDs and isolation tree. Both samples came from the pinned source. For the negative control we supplied the first public input to the second proof. A false contract return is a successful transaction with a rejected proof or batch.
+
+- [Deployment · 6875e65812f67f6e6072a65a6339100c6e86f07c1d7d84f115bbb68556360ed5](https://stellar.expert/explorer/testnet/tx/6875e65812f67f6e6072a65a6339100c6e86f07c1d7d84f115bbb68556360ed5)
+- [Initialization · 8d0416e0b566e0d64457d93a46e40143b529a94b08ebab8dc2477f520e7d261c](https://stellar.expert/explorer/testnet/tx/8d0416e0b566e0d64457d93a46e40143b529a94b08ebab8dc2477f520e7d261c)
+- [Published pair accepted · 867b555ca133ca5ce6c2ab94b79586dbd704ff451a3fca605c0c911bfc36964a](https://stellar.expert/explorer/testnet/tx/867b555ca133ca5ce6c2ab94b79586dbd704ff451a3fca605c0c911bfc36964a)
+- [Altered pair rejected · d9161896f4a90c16108905988806c12913379ba00c39fd15c63183a7ba35ecd2](https://stellar.expert/explorer/testnet/tx/d9161896f4a90c16108905988806c12913379ba00c39fd15c63183a7ba35ecd2)
+- [Unchanged sibling accepted · 9752ab405adf7ffee5b8361dc47caab84cf89da36be7fbb67ca0a15ea0296a3e](https://stellar.expert/explorer/testnet/tx/9752ab405adf7ffee5b8361dc47caab84cf89da36be7fbb67ca0a15ea0296a3e)
+- [Mismatched sibling rejected · 3fda102fe2fd273be7333890567f2ab0ac76be75e3dfd53d7bbc762d60e451a8](https://stellar.expert/explorer/testnet/tx/3fda102fe2fd273be7333890567f2ab0ac76be75e3dfd53d7bbc762d60e451a8)

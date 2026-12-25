@@ -3,6 +3,7 @@ import { PixelCanvas } from './components/ui/pixel-perfect-hero'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 export type Row = {
+  app_id?: string
   id: string
   status: string
   batch_id: string

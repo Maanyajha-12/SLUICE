@@ -27,3 +27,15 @@
 ## Point validation review on 2026-12-25
 
 Check 17 now distinguishes the Soroban G1 on-curve predicate from the pairing operation. The previous wording excluded the host predicate that performs the validation. Infinity fails the local encoding check first. The verifier and deployed contracts are unchanged. Search terms in the [checklist](checklist.md) identify audit checks.
+
+## Phase 7 feasibility review on 2026-12-25
+
+The initial review kept SLUICE single-app. The [external Multiplier2 example](https://github.com/zk-examples/zk-soroban-examples/blob/645138e4df143a4aed709425761736e44a4f0637/data/circom/README.md) publishes a Groth16 key, a proof and the public product `c`. The [rejected candidate manifest](../adapters/secondary/manifest.json) pins the source and hashes. Running `snarkjs groth16 verify verification_key.json public.json proof.json` returned `OK!` for the upstream artifacts.
+
+Both files declare `bls12381`. SLUICE uses BN254 (`bn128` in snarkjs). The example's first G1 coordinate needs 381 bits, while [the converter](../scripts/convert.mjs) accepts at most 256 bits per coordinate. The curves also use different pairing operations. Step 1 stopped at this mismatch. No second verifier was deployed and no secondary proofs were submitted.
+
+## Phase 7 retry on 2026-12-25
+
+The retry branch supersedes the earlier cut only for the published multiplication example. SLUICE verified proofs from [JonathanOkz/soroban-groth16-verifier’s published circuit](https://github.com/JonathanOkz/soroban-groth16-verifier/tree/4405f23f7f8b91d03aaa12046345f2e51c8c03c4) on Stellar testnet. This is a **test circuit, not an external integration**. Sealstep links the multiplication demo as a feasibility check. Its proposed gold workflow and Shielded Protocol are outside this demonstration. No partnership is implied.
+
+Shielded's sample calls itself a placeholder and has fewer signals than its withdrawal circuit. No matching key was located. The [manifest](../adapters/secondary/manifest.json) records these exclusions. Both published multiplier proofs matched the expected encoding and passed the offline SLUICE verifier before a separate deployment. The [testnet run](testnet.md#phase-7-multiplication-test-circuit) isolated the altered sibling. An interleaved membership proof stayed queued. No membership call was submitted during this check.

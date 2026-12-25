@@ -1,0 +1,105 @@
+{
+  "app_id": "multiplier",
+  "checked_on": "2026-12-25",
+  "project": "https://github.com/JonathanOkz/soroban-groth16-verifier/tree/4405f23f7f8b91d03aaa12046345f2e51c8c03c4",
+  "classification": "Published multiplication test circuit linked by Sealstep. No gold workflow or partnership.",
+  "source": "https://github.com/JonathanOkz/soroban-groth16-verifier/blob/4405f23f7f8b91d03aaa12046345f2e51c8c03c4/circuits/multiplier.circom",
+  "verifying_key": "https://github.com/JonathanOkz/soroban-groth16-verifier/blob/4405f23f7f8b91d03aaa12046345f2e51c8c03c4/fixtures/verification_key.json",
+  "samples": [
+    "valid",
+    "second"
+  ],
+  "public_inputs": [
+    "c = a * b in the BN254 scalar field. Take c from the matching .input.json as one big-endian 32-byte scalar."
+  ],
+  "proof_encoding": "snarkjs Groth16 bn128. G1 x,y. G2 x1,x0,y1,y0. Each limb is 32 bytes big-endian. Compare with upstream .encoded.json.",
+  "files": {
+    "second.encoded.json": "09b1d36af0930aa678525fad5ece8d457bc208210e8847f0e8812ccfbd1e0600",
+    "second.input.json": "a7fb3c357fe1a10fed9e312a6c13ad9ec80dbdba4fcea574dfa35358de3eaa9e",
+    "second.proof.json": "ba3d67c431fe32468404d4b26fce2ba1f1620fe6141e42f29fb7e120610e41d7",
+    "valid.encoded.json": "71543407e1ba51b084e7f838737bf582c84dd10dbf5584c3658f11eb6533bc54",
+    "valid.input.json": "770a3cf40355bf794ab6f2715b265fac5dd91296b66eeb870491936a6f666a0f",
+    "valid.proof.json": "232923f3e8a21b1c47c39363fc11eb4d9a044202cfb0a8246f9dd71dfa1e032c",
+    "verification_key.json": "564efd8df35ff9530d98748d2ca8e3308de5826afaf9c8bd40a89f1023a6171f"
+  },
+  "rejections": [
+    {
+      "project": "https://github.com/Shielded-Protocol/shielded-circuits/tree/7cbe188152c112b52dcc7a0c4e17d53b2946bcb5",
+      "inspected": [
+        "https://github.com/Shielded-Protocol/shielded-contracts/tree/8a51f10b3c8217a37eac706d31764d7077196956",
+        "https://github.com/Shielded-Protocol/shielded-sdk/tree/0685e71fbd7e1806a45c86424257819ad6a10806",
+        "https://github.com/Shielded-Protocol/shielded-app/tree/12b3e70e89c47084ec016c55bfc7ff6c6c996e1e",
+        "https://github.com/Shielded-Protocol/shielded-docs/tree/52ada3301a050db8c0ea80e7d044fb4823261d43"
+      ],
+      "reason": "No matched withdraw key. test/fixtures/valid_proof.json explicitly labels itself a placeholder with four signals. circuits/withdraw.circom declares root, nullifierHash, recipient, relayer, fee and refund.",
+      "evidence": "https://github.com/Shielded-Protocol/shielded-circuits/blob/7cbe188152c112b52dcc7a0c4e17d53b2946bcb5/test/fixtures/valid_proof.json"
+    },
+    {
+      "project": "https://github.com/BaaS-sh/sealstep/tree/b2cc21504899b857be350716b6560145da3ceca8",
+      "reason": "No published gold workflow circuit key or proof. README links a separate feasibility demo, evaluated independently here.",
+      "evidence": "https://github.com/BaaS-sh/sealstep/blob/b2cc21504899b857be350716b6560145da3ceca8/README.md"
+    },
+    {
+      "status": "rejected",
+      "enabled": false,
+      "checked_on": "2026-12-25",
+      "project": "https://github.com/zk-examples/zk-soroban-examples",
+      "revision": "645138e4df143a4aed709425761736e44a4f0637",
+      "circuit": "Multiplier2",
+      "classification": "external test circuit, not an external integration",
+      "source": "https://github.com/zk-examples/zk-soroban-examples/blob/645138e4df143a4aed709425761736e44a4f0637/data/circom/auxiliary/multiplier2.circom",
+      "documentation": "https://github.com/zk-examples/zk-soroban-examples/blob/645138e4df143a4aed709425761736e44a4f0637/data/circom/README.md",
+      "verifying_key": {
+        "url": "https://github.com/zk-examples/zk-soroban-examples/blob/645138e4df143a4aed709425761736e44a4f0637/data/circom/verification_key.json",
+        "sha256": "d6364371daeebd6ddfe5169ab8107f5e22b9e5be46381e08165e03d4e59be908"
+      },
+      "proof": {
+        "url": "https://github.com/zk-examples/zk-soroban-examples/blob/645138e4df143a4aed709425761736e44a4f0637/data/circom/proof.json",
+        "sha256": "10530da84273ec76002d7279b53b3ec96b6bc7c464796d0edda0c86e45223985"
+      },
+      "public_inputs": {
+        "artifact": {
+          "url": "https://github.com/zk-examples/zk-soroban-examples/blob/645138e4df143a4aed709425761736e44a4f0637/data/circom/public.json",
+          "sha256": "68104caf9db5c74fc58f69a349ce3b1149634489c6d9917e206ef7b6184d4870"
+        },
+        "schema": [
+          {
+            "name": "c",
+            "type": "decimal string",
+            "meaning": "Public product of private field elements a and b"
+          }
+        ],
+        "example": [
+          "33"
+        ]
+      },
+      "proof_encoding": {
+        "protocol": "groth16",
+        "curve": "bls12381",
+        "format": "snarkjs JSON, decimal string coordinates",
+        "pi_a": "G1 [x, y, 1]",
+        "pi_b": "G2 [[x0, x1], [y0, y1], [1, 0]]",
+        "pi_c": "G1 [x, y, 1]"
+      },
+      "compatibility": {
+        "required_curve": "bn128",
+        "compatible": false,
+        "reason": "BLS12-381 differs from BN254. The published G1 x coordinate exceeds the converter limb width.",
+        "sample_pi_a_x_bits": 381
+      },
+      "upstream_verification": {
+        "command": "snarkjs groth16 verify verification_key.json public.json proof.json",
+        "result": "OK"
+      }
+    }
+  ],
+  "offline": {
+    "encoding": "PASS: both A/B/C tuples equal the published encoded bytes",
+    "public_inputs": "PASS: c from each input file equals a * b",
+    "local_verification": "PASS: snarkjs and SLUICE verify_one accepted both samples. verify_batch accepted the pair and rejected a substituted input.",
+    "test": "contracts/sluice-verifier/tests/secondary.rs"
+  },
+  "testnet": "testnet.json",
+  "scope": "Verified proofs from JonathanOkz/soroban-groth16-verifier\u2019s published circuit. Test circuit, not an external integration.",
+  "fixture_directory": "https://github.com/JonathanOkz/soroban-groth16-verifier/tree/4405f23f7f8b91d03aaa12046345f2e51c8c03c4/fixtures"
+}

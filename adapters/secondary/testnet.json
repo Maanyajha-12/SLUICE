@@ -1,0 +1,36 @@
+{
+  "contract": "CAGFFGFXW6U7BECOBFERNFWU5QIBHAEY3W4UV264LE2DNF7BBZCXK4TK",
+  "membership": "queued separately, never submitted",
+  "batches": [
+    {
+      "id": "f82084bbf86ad4af98f34a5e52d5b59afbfe19a338ba34e2d29531fd4999a9a7",
+      "parent": null,
+      "size": 2,
+      "status": "valid",
+      "tx_hash": "867b555ca133ca5ce6c2ab94b79586dbd704ff451a3fca605c0c911bfc36964a"
+    },
+    {
+      "id": "bbeffe2babe8c4c70003d47100467a5268cc26923db2041e1cb78069dc86e405",
+      "parent": null,
+      "size": 2,
+      "status": "invalid",
+      "tx_hash": "d9161896f4a90c16108905988806c12913379ba00c39fd15c63183a7ba35ecd2"
+    },
+    {
+      "id": "3ce40f786ca4250482c254bb4bdbe5331919d3891de6c88d8f3f65ab30374837",
+      "parent": "bbeffe2babe8c4c70003d47100467a5268cc26923db2041e1cb78069dc86e405",
+      "size": 1,
+      "status": "valid",
+      "tx_hash": "9752ab405adf7ffee5b8361dc47caab84cf89da36be7fbb67ca0a15ea0296a3e"
+    },
+    {
+      "id": "baaa6152497c71d261d6a68e9bc71fa86da004110be5ed44b7a9f8092c24875a",
+      "parent": "bbeffe2babe8c4c70003d47100467a5268cc26923db2041e1cb78069dc86e405",
+      "size": 1,
+      "status": "invalid",
+      "tx_hash": "3fda102fe2fd273be7333890567f2ab0ac76be75e3dfd53d7bbc762d60e451a8"
+    }
+  ],
+  "deployment": "6875e65812f67f6e6072a65a6339100c6e86f07c1d7d84f115bbb68556360ed5",
+  "initialization": "8d0416e0b566e0d64457d93a46e40143b529a94b08ebab8dc2477f520e7d261c"
+}

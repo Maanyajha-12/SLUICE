@@ -10,7 +10,13 @@ The batching math is established. SLUICE contributes a shared verification servi
 
 ## Who it's for
 
-Issuers and registries that check many proofs against one public verifying key. This single-app demo proves membership of a key and a 64-bit balance under a public Merkle root.
+Issuers and registries that check many proofs against one public verifying key. The membership circuit proves membership of a key and a 64-bit balance under a public Merkle root.
+
+### Phase 7 scope
+
+SLUICE verified proofs from [JonathanOkz/soroban-groth16-verifier’s published circuit](https://github.com/JonathanOkz/soroban-groth16-verifier/tree/4405f23f7f8b91d03aaa12046345f2e51c8c03c4) on Stellar testnet. This is a **test circuit, not an external integration**. Sealstep links the multiplication demo as a feasibility check. Its proposed gold workflow and Shielded Protocol are outside this demonstration. No partnership is implied.
+
+The demo routes `membership` and `multiplier` to distinct verifier contracts. Each batch uses one key. Holder checks, the sample registry and the published cost measurements concern membership. The multiplier uses public witnesses and a single-party setup. See [source and exclusions](adapters/secondary/manifest.json) and [testnet evidence](docs/testnet.md#phase-7-multiplication-test-circuit).
 
 ## Architecture
 
@@ -40,6 +46,16 @@ Open http://127.0.0.1:5173 and select **Launch Console**, or go directly to http
 - For the standalone API, export the variables in [.env.example](.env.example) and run `node aggregator/src/main.mjs`. POST to /v1/proofs with app_id membership, proof containing hex a, b and c and public_inputs containing one 64-digit hex root. See [conversion](scripts/convert.mjs). Use GET /v1/proofs/:id, /v1/batches/:id, /v1/stats and /v1/events. Run `node aggregator/tests/e2e.mjs` with a fresh SLUICE_DB_PATH or leave it unset for an in-memory queue. It reads `contracts/sluice-verifier/tests/batch.json` directly for the published batch verifier and writes `.tools/e2e.json`. For a local-key deployment, set SLUICE_VERIFIER_ID to its printed ID and run `node aggregator/tests/e2e.mjs .tools/batch.json` after conversion. No manual file staging is required.
 
 - Check the aggregator with `curl -fsS http://127.0.0.1:8787/health`. GET /health returns HTTP 200 with `{"status":"healthy","rpcReachable":true}` when the configured Stellar RPC reports healthy. A timeout, error or unhealthy upstream returns `degraded` and `false` so clients can distinguish an upstream outage from a stopped service.
+
+For the standalone API, set `SLUICE_MULTIPLIER_VERIFIER_ID=CAGFFGFXW6U7BECOBFERNFWU5QIBHAEY3W4UV264LE2DNF7BBZCXK4TK` to enable the second group. Leave it empty for membership only. Use a separate database per deployment configuration. `make demo` enables the published test circuit by default. To try both published samples while the demo is running, use the following commands in another terminal.
+
+```sh
+source scripts/env.sh
+for index in 0 1; do
+  node -p "JSON.stringify(require('./adapters/secondary/samples.json').samples[$index])" |
+    curl -fsS -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8787/v1/proofs
+done
+```
 
 ## Testnet
 
@@ -95,7 +111,7 @@ The following packages still have npm advisories, including findings inherited f
 
 ### Complete
 
-- Single-app testnet verification, queued submissions, retry handling and recursive failure isolation.
+- Separate membership and multiplication test circuit verification, queued submissions, retry handling and recursive failure isolation.
 - Registry writes with administrator authorization, browser membership checks and measured fee comparisons.
 
 ### Simulated
@@ -105,7 +121,7 @@ The following packages still have npm advisories, including findings inherited f
 
 ### Planned
 
-- Evaluate another integration once its verifying key and matching proof are available.
+- Evaluate a production application with its maintainers.
 - Freighter connection verified on testnet: pending.
 - Add production access controls and an independent audit before considering production use.
 

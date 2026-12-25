@@ -343,6 +343,7 @@ export default function Console() {
     [proofs, show] = useState<Row[]>([]),
     [batches, list] = useState<Row[]>([])
   const [stats, statsSet] = useState<Record<string, number>>({}),
+    [hasMultiplier, setHasMultiplier] = useState(false),
     [wallet, account] = useState(''),
     [walletBusy, setWalletBusy] = useState(false)
   const [notice, say] = useState(''),
@@ -362,6 +363,7 @@ export default function Console() {
           throw Error('Invalid API snapshot')
         show(p)
         list(b)
+        setHasMultiplier(s.app_ids?.includes('multiplier') ?? false)
         statsSet(s)
         setApiState('ready')
       } catch {
@@ -401,7 +403,7 @@ export default function Console() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(row),
         })
-        if (!response.ok) throw Error('Upload a membership proof in contract hex format.')
+        if (!response.ok) throw Error('Check the app_id and contract hex proof format.')
       }
       say(rows.length + ' queued for verification')
     } catch (e) {
@@ -471,7 +473,9 @@ export default function Console() {
         ))}
       </nav>
       <div className="disclosure">
-        <b>Demo mode</b> <span>Single-app scope</span> Simulated holder data · Pre-generated Groth16
+        <b>Demo mode</b> <span>
+          {online ? hasMultiplier ? 'Membership + multiplier test circuit, not an external integration' : 'Membership only' : 'Checking verifier groups'}
+        </span> Simulated holder data · Pre-generated Groth16
         proofs · Live testnet transactions
       </div>
       {notice && (
@@ -624,7 +628,7 @@ export default function Console() {
                       {rows.map((r) => (
                         <tr key={r.id}>
                           <td>
-                            <code title={r.id}>{short(r.id)}</code>
+                            {page === 0 && r.app_id === 'multiplier' && 'Multiplier · '}<code title={r.id}>{short(r.id)}</code>
                           </td>
                           <td>
                             <Status value={r.status} />

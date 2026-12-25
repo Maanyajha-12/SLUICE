@@ -15,7 +15,7 @@ export function api(q,checkRpc=async()=>false){
           if(raw.length>8192)return send(413,{error:'Payload too large'})
         }
         return send(202,q.add(JSON.parse(raw)))
-      }catch{return send(400,{error:'Invalid membership proof payload'})}
+      }catch{return send(400,{error:'Invalid proof payload or unsupported app_id'})}
     }
     if(req.method!=='GET')return send(405,{error:'Method not allowed'})
     if(path==='/health'){
@@ -30,11 +30,11 @@ export function api(q,checkRpc=async()=>false){
       res.on('close',()=>q.clients.delete(res))
       return
     }
-    if(path==='/v1/stats')return send(200,q.get(`SELECT count(*) total_proofs,
+    if(path==='/v1/stats')return send(200,{app_ids:q.appIds,...q.get(`SELECT count(*) total_proofs,
       count(*) FILTER(WHERE status='valid') valid_count,count(*) FILTER(WHERE status='invalid') invalid_count,
       count(*) FILTER(WHERE status='unresolved') unresolved_count,count(*) FILTER(WHERE status='error') error_count,
       (SELECT count(*) FROM batches WHERE tx_hash IS NOT NULL) batches_submitted,
-      (SELECT coalesce(sum(fee_stroops),0) FROM batches) total_fees FROM proofs`))
+      (SELECT coalesce(sum(fee_stroops),0) FROM batches) total_fees FROM proofs`)})
     const proofFields='id,app_id,status,batch_id,error,created_at,updated_at'
     const batchFields='id,parent,status,tx_hash,size,cpu_instructions,fee_stroops,created_at,updated_at'
     if(path==='/v1/proofs')return send(200,q.all('SELECT '+proofFields+' FROM proofs ORDER BY rowid DESC LIMIT 100'))

@@ -5,20 +5,22 @@ import {setTimeout as wait} from 'node:timers/promises'
 import {settle} from './settle.mjs'
 
 const hash = s=>createHash('sha256').update(s).digest('hex')
-export function validate(data){
+export function validate(data,secondary=false){
   const {app_id,proof,public_inputs}=data??{}
   const hex=(v,n)=>typeof v==='string' && v.length===n && /^[a-f0-9]+$/i.test(v)
-  if(app_id!=='membership'|| !hex(proof?.a,128)|| !hex(proof.b,256)|| !hex(proof.c,128)
+  if((app_id!=='membership' && !(secondary && app_id==='multiplier')) || !hex(proof?.a,128)|| !hex(proof.b,256)|| !hex(proof.c,128)
       || !Array.isArray(public_inputs)||public_inputs.length!==1|| !hex(public_inputs[0],64)
       || BigInt('0x'+public_inputs[0])>=BigInt('0x30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001'))
-    throw Error('Expected membership proof with hex a, b, c and one canonical public input')
+    throw Error('Expected a configured app and a proof with hex a, b, c and one canonical public input')
   return {app_id,proof:{a:proof.a,b:proof.b,c:proof.c},public_inputs}
 }
 
-export function queue(verify,{path=':memory:',size=8,flush=5000,retries=3,backoff=1000,maxDepth=Infinity}={}){
+export function queue(verify,{multiplier,path=':memory:',size=8,flush=5000,retries=3,backoff=1000,maxDepth=Infinity}={}){
   if(![size,flush,retries].every(Number.isSafeInteger)||size<1||size>32||flush<1||retries<0)
     throw Error('Invalid queue configuration')
   if(maxDepth!==Infinity && (!Number.isSafeInteger(maxDepth)||maxDepth<0))throw Error('Invalid isolation depth')
+  const routes=new Map([['membership',verify]])
+  if(multiplier) routes.set('multiplier',multiplier)
   const db=new DatabaseSync(path)
   db.exec(readFileSync(new URL('../db/schema.sql',import.meta.url),'utf8'))
   const run=(q,...p)=>db.prepare(q).run(...p)
@@ -32,7 +34,7 @@ export function queue(verify,{path=':memory:',size=8,flush=5000,retries=3,backof
     for(const c of clients)c.write('data: '+JSON.stringify({proof_id:id,status,batch_id:batch,error})+'\n\n')
   }
   function add(body){
-    const payload=JSON.stringify(validate(body)), id=randomUUID(), now=Date.now()
+    const payload=JSON.stringify(validate(body,!!multiplier)), id=randomUUID(), now=Date.now()
     run('INSERT INTO proofs(id,app_id,payload_hash,payload,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?)',
       id,body.app_id,hash(payload),payload,'queued',now,now)
     event(id,'queued')
@@ -54,7 +56,11 @@ export function queue(verify,{path=':memory:',size=8,flush=5000,retries=3,backof
     for(let i=failures;i<=retries;i++){
       const attempt=run('INSERT INTO attempts(batch_id,attempt_no,created_at) VALUES(?,?,?)',id,i+1,Date.now()).lastInsertRowid
       try{
-        const {ok,fee}=await verify(items.map(x=>JSON.parse(x.payload)),read(),save)
+        const app=items[0].app_id
+        const payloads=items.map(x=>JSON.parse(x.payload))
+        if(!routes.has(app)||items.some((x,i)=>x.app_id!==app||payloads[i].app_id!==app))
+          throw Error('Mixed or unconfigured verifier group')
+        const {ok,fee}=await routes.get(app)(payloads,read(),save)
         if(typeof ok!=='boolean')throw Error('Missing decision')
         run('UPDATE batches SET status=?,fee_stroops=?,updated_at=? WHERE id=?',ok?'valid':'invalid',fee,Date.now(),id)
         return {ok,batch:id}
@@ -73,16 +79,20 @@ export function queue(verify,{path=':memory:',size=8,flush=5000,retries=3,backof
   function schedule(){
     if(closed||busy)return
     clearTimeout(timer)
-    const row=get("SELECT min(created_at) oldest,count(*) n FROM proofs WHERE status='queued'")
+    // Each key has an independent flush deadline. Serialize submissions for the shared account.
+    const row=get(`SELECT app_id,min(created_at) oldest,count(*) n FROM proofs
+      WHERE status='queued' GROUP BY app_id
+      ORDER BY CASE WHEN count(*)>=? THEN min(created_at) ELSE min(created_at)+? END,min(rowid)
+      LIMIT 1`,size,flush)
     const resume=get("SELECT root_id FROM proofs WHERE status IN ('batching','submitted') LIMIT 1")
-    if(!row.n&&!resume)return
-    timer=setTimeout(()=>drain(resume?.root_id),resume||row.n>=size?0:Math.max(0,row.oldest+flush-Date.now()))
+    if(!row&&!resume)return
+    timer=setTimeout(()=>drain(resume?.root_id,row?.app_id),resume||row.n>=size?0:Math.max(0,row.oldest+flush-Date.now()))
   }
-  async function drain(root){
+  async function drain(root,app){
     busy=true
     try{
       const rows=root?all('SELECT * FROM proofs WHERE root_id=? ORDER BY rowid',root):
-        all("SELECT * FROM proofs WHERE status='queued' ORDER BY rowid LIMIT ?",size)
+        all("SELECT * FROM proofs WHERE status='queued' AND app_id=? ORDER BY rowid LIMIT ?",app,size)
       if(!root){
         root=randomUUID()
         db.exec('BEGIN IMMEDIATE')
@@ -101,5 +111,5 @@ export function queue(verify,{path=':memory:',size=8,flush=5000,retries=3,backof
     } finally {busy=false;schedule()}
   }
   schedule()
-  return {add,get,all,clients,close(){closed=true;clearTimeout(timer);for(const c of clients)c.end();if(!busy)db.close()}}
+  return {add,get,all,clients,appIds:[...routes.keys()],close(){closed=true;clearTimeout(timer);for(const c of clients)c.end();if(!busy)db.close()}}
 }
