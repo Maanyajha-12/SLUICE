@@ -99,3 +99,37 @@
 - https://ffmpeg.org/ffmpeg-formats.html#concat
 - https://ffmpeg.org/ffmpeg-filters.html#fps
 - https://ffmpeg.org/ffprobe.html
+
+## Phase 7 sources accessed on 2026-12-25
+
+These links follow the [secondary circuit manifest](../adapters/secondary/manifest.json).
+
+### Published multiplication test circuit
+
+- [Repository](https://github.com/JonathanOkz/soroban-groth16-verifier/tree/4405f23f7f8b91d03aaa12046345f2e51c8c03c4)
+- [Circuit](https://github.com/JonathanOkz/soroban-groth16-verifier/blob/4405f23f7f8b91d03aaa12046345f2e51c8c03c4/circuits/multiplier.circom)
+- [Verifying key](https://github.com/JonathanOkz/soroban-groth16-verifier/blob/4405f23f7f8b91d03aaa12046345f2e51c8c03c4/fixtures/verification_key.json)
+- [Sample proofs and inputs](https://github.com/JonathanOkz/soroban-groth16-verifier/tree/4405f23f7f8b91d03aaa12046345f2e51c8c03c4/fixtures)
+
+### Shielded Protocol review
+
+- [Circuits](https://github.com/Shielded-Protocol/shielded-circuits/tree/7cbe188152c112b52dcc7a0c4e17d53b2946bcb5)
+- [Proof fixture](https://github.com/Shielded-Protocol/shielded-circuits/blob/7cbe188152c112b52dcc7a0c4e17d53b2946bcb5/test/fixtures/valid_proof.json)
+- [Contracts](https://github.com/Shielded-Protocol/shielded-contracts/tree/8a51f10b3c8217a37eac706d31764d7077196956)
+- [SDK](https://github.com/Shielded-Protocol/shielded-sdk/tree/0685e71fbd7e1806a45c86424257819ad6a10806)
+- [Application](https://github.com/Shielded-Protocol/shielded-app/tree/12b3e70e89c47084ec016c55bfc7ff6c6c996e1e)
+- [Documentation](https://github.com/Shielded-Protocol/shielded-docs/tree/52ada3301a050db8c0ea80e7d044fb4823261d43)
+
+### Sealstep workflow review
+
+- [Repository](https://github.com/BaaS-sh/sealstep/tree/b2cc21504899b857be350716b6560145da3ceca8)
+- [Feasibility test description](https://github.com/BaaS-sh/sealstep/blob/b2cc21504899b857be350716b6560145da3ceca8/README.md)
+
+### Multiplier2 curve compatibility review
+
+- [Repository](https://github.com/zk-examples/zk-soroban-examples)
+- [Circuit](https://github.com/zk-examples/zk-soroban-examples/blob/645138e4df143a4aed709425761736e44a4f0637/data/circom/auxiliary/multiplier2.circom)
+- [Documentation](https://github.com/zk-examples/zk-soroban-examples/blob/645138e4df143a4aed709425761736e44a4f0637/data/circom/README.md)
+- [Verifying key](https://github.com/zk-examples/zk-soroban-examples/blob/645138e4df143a4aed709425761736e44a4f0637/data/circom/verification_key.json)
+- [Proof](https://github.com/zk-examples/zk-soroban-examples/blob/645138e4df143a4aed709425761736e44a4f0637/data/circom/proof.json)
+- [Public inputs](https://github.com/zk-examples/zk-soroban-examples/blob/645138e4df143a4aed709425761736e44a4f0637/data/circom/public.json)
