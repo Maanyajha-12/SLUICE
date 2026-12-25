@@ -64,8 +64,8 @@
   font-weight: 650;
   letter-spacing: -.042em;
 }
-.hero-italic {
-  font: italic 400 1.13em/1 "Instrument Serif", Georgia, serif;
+.hero-serif {
+  font: normal 400 1.13em/1 "Instrument Serif", Georgia, serif;
   letter-spacing: -.018em;
   margin-inline-end: .07em;
 }

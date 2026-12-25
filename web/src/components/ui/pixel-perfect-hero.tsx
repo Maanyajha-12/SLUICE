@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Brand } from "../brand";
 import { ArrowRight, ArrowUpRight, Github, Orbit, Layers, CircuitBoard, Braces, ShieldCheck, Boxes } from "lucide-react";
 import "@fontsource-variable/manrope";
-import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource/instrument-serif/latin-400.css";
 import "./pixel-perfect-hero.css";
 
 const TECHNOLOGIES = [
@@ -262,7 +262,7 @@ export function PixelHero() {
 
       <div className="hero-copy">
         <h1 className="tahoe-glass-text">
-          <span className="hero-italic">Silent</span>{" "}
+          <span className="hero-serif">Silent</span>{" "}
           <span className="hero-bold">Verification<b>.</b></span>
         </h1>
         <p>Batch more proofs. Reduce verification costs. Built on Stellar.</p>

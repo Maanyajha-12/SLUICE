@@ -233,7 +233,7 @@
     animation: unmask 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   h1 em {
-    font: italic 400 1.12em/0.92 var(--display);
+    font: normal 400 1.12em/0.92 var(--display);
     letter-spacing: -0.045em;
   }
   h2 {
