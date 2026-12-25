@@ -66,7 +66,7 @@ To deploy a fresh instance instead, use `bash scripts/deploy-secondary.sh` with 
 
 | Check | Result | Evidence |
 |---|---|---|
-| 53 | Applicable | Phase 7 is enabled on the retry branch only. |
+| 53 | Applicable | Phase 7 is included in `main` at `127db6e`. The demo enables separate membership and multiplier verifier groups. |
 | 54 | PASS | The manifest pins the key and input schema. The offline import reproduced both published encodings. |
 | 55 | PASS | The published pair returned true. See the [testnet receipts](testnet.md#phase-7-multiplication-test-circuit). |
 | 56 | PASS | The live HTTP test interleaved membership and multiplier requests. The membership request stayed queued. Every submitted group contained only multiplier proofs. |
