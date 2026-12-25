@@ -1,0 +1,145 @@
+.proof-steps {
+  padding: clamp(28px, 5vw, 84px) var(--pad);
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+  isolation: isolate;
+  overflow: clip;
+}
+
+.steps-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding-bottom: clamp(24px, 3vw, 52px);
+}
+
+.steps-heading h2 {
+  font-size: clamp(2.6rem, 6vw, 7rem);
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.steps-heading a {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 14px 20px;
+  background: var(--accent);
+  color: var(--text);
+  font: 700 14px var(--ui-font);
+  text-decoration: none;
+}
+
+.steps-heading a:hover {
+  background: var(--text);
+  color: var(--paper);
+}
+
+#proof-controls {
+  scroll-margin-top: 5rem;
+}
+
+.proof-steps ol {
+  display: grid;
+  gap: clamp(20px, 4svh, 56px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.proof-steps li {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  min-width: 0;
+  background: var(--surface);
+  color: var(--card-ink);
+  border-top: 1px solid var(--rule);
+  padding: clamp(24px, min(4vw, 6svh), 76px);
+}
+
+.proof-steps li > div {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  border-right: 1px solid var(--rule);
+  padding-right: 3vw;
+}
+
+.proof-steps li span {
+  margin-bottom: auto;
+  color: var(--paper);
+  font: 800 clamp(4rem, min(10vw, 16svh), 11rem)/0.88 var(--display);
+  letter-spacing: -0.015em;
+}
+
+.proof-steps h3 {
+  font: 650 clamp(3rem, min(8vw, 14svh), 10rem)/1 var(--display);
+  margin: 0.35em 0 0;
+  letter-spacing: -0.02em;
+}
+
+.proof-steps li p {
+  max-width: 24ch;
+  margin: 0.65em 0 0;
+  font-size: clamp(1.125rem, min(2vw, 3.5svh), 2rem);
+  line-height: 1.25;
+}
+
+.proof-steps li svg {
+  align-self: center;
+  width: 100%;
+  max-height: 48svh;
+  padding-left: 3vw;
+}
+
+/* The list is the sticky containing block. Each next card paints over the last. */
+@media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .proof-steps ol {
+    --step: min(2.75svh, 1.75rem);
+    gap: 8svh;
+  }
+
+  /* Leave room for the last step to settle before the whole stack scrolls away. */
+  .proof-steps ol::after {
+    content: '';
+    height: 6svh;
+  }
+
+  .proof-steps li {
+    position: sticky;
+    top: 8svh;
+    min-height: 60svh;
+    margin-inline: 3vw;
+    box-shadow: 0 -1px var(--card-ink);
+  }
+
+  .proof-steps li:nth-child(2) {
+    top: calc(8svh + var(--step));
+    margin-inline: 1.5vw;
+  }
+
+  .proof-steps li:last-child {
+    top: calc(8svh + 2 * var(--step));
+    margin-inline: 0;
+  }
+}
+
+@media (width < 760px) {
+  .proof-steps li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .proof-steps li > div {
+    border: none;
+    padding: 0;
+  }
+
+  .proof-steps li svg {
+    padding: 0;
+    max-height: 30svh;
+  }
+}

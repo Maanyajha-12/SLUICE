@@ -9,10 +9,6 @@
   overflow: clip;
 }
 @scope (.studio) {
-  :focus-visible {
-    outline: 3px double var(--text);
-    outline-offset: 3px;
-  }
   ::selection {
     background: var(--text);
     color: var(--paper);
@@ -67,10 +63,6 @@
     padding: 12px 17px;
     border-radius: 0;
     cursor: pointer;
-    transition:
-      background-color 0.2s,
-      color 0.2s,
-      transform 0.3s;
   }
   button,
   .upload,
@@ -86,7 +78,7 @@
   }
   button:disabled,
   .upload:has(:disabled) {
-    opacity: 0.5;
+    border-style: dashed;
     cursor: wait;
   }
   select,
@@ -145,6 +137,7 @@
     margin-right: auto;
   }
   header button {
+    border-color: var(--text);
     padding: 10px 18px;
   }
   nav {
@@ -216,16 +209,16 @@
     height: 12px;
   }
   h1 {
-    font: 540 clamp(58px, 9vw, 175px)/0.97 var(--display);
+    font: 740 clamp(58px, 9vw, 175px)/0.97 var(--display);
     letter-spacing: -0.025em;
     animation: unmask 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   h1 em {
-    font: italic 440 1em/0.92 var(--display);
+    font: 320 1em/0.92 var(--display);
     letter-spacing: -0.035em;
   }
   h2 {
-    font: 540 clamp(26px, 3vw, 70px)/1.04 var(--display);
+    font: 650 clamp(26px, 3vw, 70px)/1.04 var(--display);
     letter-spacing: -0.025em;
   }
   .spread {
@@ -240,7 +233,7 @@
     padding: 0;
   }
   .spread h1 {
-    font-size: min(10.8vw, 220px);
+    font-size: min(11vw, 220px);
     line-height: 0.87;
   }
   .spread h1 em {
@@ -279,7 +272,8 @@
     margin: 0;
   }
   .upload:focus-within {
-    outline: 2px solid currentColor;
+    outline: 3px solid var(--rule);
+    outline-offset: 2px;
   }
   .blueprint {
     background-image:
@@ -324,6 +318,7 @@
   }
   .axis {
     position: absolute;
+    background: var(--surface);
     writing-mode: vertical-rl;
     top: 24px;
     right: 12px;
@@ -367,6 +362,7 @@
     animation: flow 2s linear infinite;
   }
   .point {
+    border-color: var(--text);
     font: 12px var(--ui-font);
     position: absolute;
     transform: translate(-50%, -50%);
@@ -434,7 +430,7 @@
   .stats strong,
   .aggregate strong,
   .chart strong {
-    font: 460 clamp(46px, 6vw, 128px)/1 var(--display);
+    font: 600 clamp(46px, 6vw, 128px)/1 var(--display);
     letter-spacing: -0.025em;
     font-variant-numeric: lining-nums;
   }
@@ -476,7 +472,7 @@
     font-size: 13px;
   }
   th {
-    border-block: 1px solid currentColor;
+    border-block: 1px solid var(--rule);
     font-size: 11px;
   }
   tr:hover td {
@@ -556,7 +552,7 @@
     align-items: start;
   }
   .isolate p {
-    border-top: 1px solid currentColor;
+    border-top: 1px solid var(--rule);
     padding-top: 14px;
   }
   .binary,
@@ -738,9 +734,6 @@
   .funnel .gate:nth-of-type(even) {
     animation-delay: -0.35s;
   }
-  .chart button:focus-visible {
-    outline-offset: 3px;
-  }
   .branches button:hover {
     outline: 2px solid currentColor;
   }
@@ -832,7 +825,6 @@
 @keyframes slide {
   from {
     transform: translateY(60%);
-    opacity: 0;
   }
 }
 @keyframes unmask {
@@ -1052,6 +1044,15 @@
       gap: 4px;
       padding: 10px 6px;
     }
+  }
+  /* Dark backing keeps a coral focus ring distinct on both blue and coral. */
+  :is(a, button, select, input):focus-visible,
+  .branches button[aria-pressed]:focus-visible,
+  .point:focus-visible {
+    outline: 3px solid var(--rule);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--text);
+    z-index: 2;
   }
   @media (prefers-reduced-motion: reduce) {
     *,

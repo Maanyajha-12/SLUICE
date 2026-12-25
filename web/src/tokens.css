@@ -21,11 +21,11 @@
   --paper: #FFE7A3;
   --surface: #5B7CFA;
   --accent: #E94B4B;
-  /* Darken the blue for readable type and rules on all three fills. */
-  --text: color-mix(in srgb, var(--surface) 12%, black);
-  --rule: var(--text);
+  --text: #0B0F1E;
+  --card-ink: #040917;
+  --rule: var(--accent);
   --ink: var(--text);
-  --display: Fraunces, serif;
+  --display: 'Bricolage Grotesque', sans-serif;
   --ui-font: Inter, sans-serif;
 }
 

@@ -7,6 +7,7 @@ import example from './example.json'
 // SIMULATED holders. All pre-generated proofs use the deployed key.
 import demo from '../../contracts/sluice-verifier/tests/batch.json'
 import './style.css'
+import { HowSluiceWorks } from './HowSluiceWorks'
 import { Brand } from './components/brand'
 
 const pages = [
@@ -581,12 +582,14 @@ export default function Console() {
                 </section>
               </div>
             )}
+            {page === 0 && <HowSluiceWorks />}
             {page < 3 && (
               <section className="table">
                 <div className="tablehead">
                   <h2>{['Recent proofs', 'Batch history', 'Bisection steps'][page]}</h2>
                   {page === 0 && (
                     <select
+                      id="proof-controls"
                       aria-label="Filter proof status"
                       value={filter}
                       onChange={(e) => choose(e.target.value)}
