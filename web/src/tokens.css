@@ -16,6 +16,19 @@
   --hero-shadow: var(--chocolate);
 }
 
+/* Local to the console. The landing hero keeps its own palette and type. */
+.studio {
+  --paper: #FFE7A3;
+  --surface: #5B7CFA;
+  --accent: #E94B4B;
+  /* Darken the blue for readable type and rules on all three fills. */
+  --text: color-mix(in srgb, var(--surface) 12%, black);
+  --rule: var(--text);
+  --ink: var(--text);
+  --display: Fraunces, serif;
+  --ui-font: Inter, sans-serif;
+}
+
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 14px var(--ui-font); }
 a.brand {
