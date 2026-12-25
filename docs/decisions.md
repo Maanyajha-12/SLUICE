@@ -39,3 +39,7 @@ Both files declare `bls12381`. SLUICE uses BN254 (`bn128` in snarkjs). The examp
 The retry branch supersedes the earlier cut only for the published multiplication example. SLUICE verified proofs from [JonathanOkz/soroban-groth16-verifier’s published circuit](https://github.com/JonathanOkz/soroban-groth16-verifier/tree/4405f23f7f8b91d03aaa12046345f2e51c8c03c4) on Stellar testnet. This is a **test circuit, not an external integration**. Sealstep links the multiplication demo as a feasibility check. Its proposed gold workflow and Shielded Protocol are outside this demonstration. No partnership is implied.
 
 Shielded's sample calls itself a placeholder and has fewer signals than its withdrawal circuit. No matching key was located. The [manifest](../adapters/secondary/manifest.json) records these exclusions. Both published multiplier proofs matched the expected encoding and passed the offline SLUICE verifier before a separate deployment. The [testnet run](testnet.md#phase-7-multiplication-test-circuit) isolated the altered sibling. An interleaved membership proof stayed queued. No membership call was submitted during this check.
+
+## Wallet test isolation on 2026-12-25
+
+[The browser test](../web/check-wallet.mjs) injects a MOCK Rabet extension into its Playwright page. Its connect method returns a temporary public address so the test can check that disconnect clears the header. The test double is absent from the submitted verification path and never signs transactions or supplies proof results.
