@@ -343,7 +343,8 @@ export default function Console() {
     [proofs, show] = useState<Row[]>([]),
     [batches, list] = useState<Row[]>([])
   const [stats, statsSet] = useState<Record<string, number>>({}),
-    [wallet, account] = useState('')
+    [wallet, account] = useState(''),
+    [walletBusy, setWalletBusy] = useState(false)
   const [notice, say] = useState(''),
     [apiState, setApiState] = useState<'loading' | 'ready' | 'failed'>('loading'),
     [busy, lock] = useState(false)
@@ -410,11 +411,15 @@ export default function Console() {
     }
   }
   async function connect() {
+    if (walletBusy) return
+    setWalletBusy(true)
     try {
       account(await (await import('./wallet')).toggle(wallet))
       say('')
     } catch (e) {
-      say(String(e))
+      if ((e as { code?: number })?.code !== -1) say(String(e))
+    } finally {
+      setWalletBusy(false)
     }
   }
   const online = apiState === 'ready'
@@ -447,7 +452,12 @@ export default function Console() {
           {online ? 'API connected' : apiState === 'loading' ? 'Connecting to API…' : 'API unavailable'}
         </span>
         <small>Stellar Testnet</small>
-        <button onClick={connect}>
+        <button
+          onClick={connect}
+          disabled={walletBusy}
+          title={wallet ? 'Disconnect wallet' : 'Choose a Stellar wallet'}
+          aria-label={wallet ? 'Disconnect wallet ' + short(wallet) : undefined}
+        >
           <Wallet size={16} />
           {wallet ? short(wallet) : 'Wallet not yet verified.'}
         </button>

@@ -29,3 +29,11 @@ With Chrome installed and the project environment active, run `(cd web && node c
 ## Baseline receipt
 
 Run `node bench/run.ts --baseline-only` from the repository root. Compare stdout with the baseline row in bench/results.csv. This command reads the published transaction without signing or changing a CSV. The benchmark fails before opening its output if the receipt is unavailable, the call is for another contract or method, or verification did not return true. Run the full benchmark from a disposable checkout to preserve published measurements.
+
+## Wallet connection and disconnect (#74)
+
+The December 25 screenshot supplied by the tester shows a shortened account address in the Stellar Testnet console. The tester identified Freighter as the provider. Check 74 remains open pending a live disconnect check.
+
+Run `(cd web && node check-wallet.mjs)` after sourcing `scripts/env.sh`. Chrome checks all four picker entries and uses a MOCK Rabet extension with a temporary public address to test the shared connection flow. It verifies that clicking the address clears the header and reopens the picker on the next click. This does not verify a live extension.
+
+For the live check, select Freighter on testnet and authorize the connection. Confirm the header matches the selected account, then click the shortened address. Confirm the address disappears, the header returns to “Wallet not yet verified.” and the next click opens the picker. Record the date and outcome without sharing secret keys.
