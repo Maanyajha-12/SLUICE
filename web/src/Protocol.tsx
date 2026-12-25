@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { PixelCanvas } from './components/ui/pixel-perfect-hero'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
@@ -24,14 +24,13 @@ export function Figure({ value }: { value: string | number }) {
   )
 }
 export function Grid() {
-  const grid = useRef<HTMLDivElement>(null)
   const [ink, set] = useState<string[]>([])
   useEffect(() => {
     const media = matchMedia('(min-width: 760px) and (prefers-reduced-motion: no-preference)')
     function update() {
       set(
-        media.matches && navigator.hardwareConcurrency > 4 && grid.current
-          ? [getComputedStyle(grid.current).color]
+        media.matches && navigator.hardwareConcurrency > 4
+          ? [getComputedStyle(document.documentElement).getPropertyValue('--blue').trim()]
           : [],
       )
     }
@@ -40,7 +39,7 @@ export function Grid() {
     return () => media.removeEventListener('change', update)
   }, [])
   return (
-    <div ref={grid} className="pixel-grid" aria-hidden>
+    <div className="pixel-grid" aria-hidden>
       {ink.length > 0 && <PixelCanvas colors={ink} gap={18} speed={16} />}
     </div>
   )
@@ -114,16 +113,16 @@ export function Intake({ items }: { items: Row[] }) {
             />
           ))}
           <g transform="translate(340 247)">
-            <circle r="87" fill="var(--accent)" stroke="currentColor" />
+            <circle r="87" fill="var(--blue)" stroke="currentColor" />
             <g className="gyroscope">
               {Array.from({ length: 19 }, (_, i) => (
                 <ellipse key={i} rx="83" ry="38" transform={'rotate(' + i * 9.47 + ')'} />
               ))}
             </g>
-            <circle r="37" fill="currentColor" />
+            <circle r="37" fill="var(--chocolate)" />
             <path
               d="M-17 -9l11 -9h24l-11 9zm0 13 11-9h24l-11 9zm0 13 11-9h24l-11 9z"
-              fill="var(--paper)"
+              fill="var(--blue)"
             />
           </g>
         </svg>
@@ -214,7 +213,7 @@ export function Aggregation({
               />
             ))}
             <path className="wire" d="M590 200H740" />
-            <rect x="684" y="144" width="112" height="112" fill="var(--accent)" stroke="currentColor" />
+            <rect x="684" y="144" width="112" height="112" fill="currentColor" />
             <text x="740" y="215" textAnchor="middle">
               {history ? count : online ? sources.length : '—'}
             </text>
@@ -342,7 +341,7 @@ export function Merkle({
                         cx={x(d, j)}
                         cy={y}
                         r={active ? 13 : 7}
-                        fill={active ? 'var(--paper)' : 'currentColor'}
+                        fill={active ? 'var(--blue)' : 'currentColor'}
                         stroke="currentColor"
                       />
                     )}
